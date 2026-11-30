@@ -1,6 +1,6 @@
-# Daylight — online version
+# Sunshine — online version
 
-This folder contains the static Daylight app, a small Vercel configuration endpoint, and the Supabase database setup. Supabase Auth stores password hashes and sessions; the app does not store PINs. Usernames are mapped to non-deliverable `@users.example.com` addresses so people can sign in without entering email addresses.
+This folder contains the static Sunshine app, a small Vercel configuration endpoint, and the Supabase database setup. Supabase Auth stores password hashes and sessions; the app does not store PINs. Usernames are mapped to non-deliverable `@users.example.com` addresses so people can sign in without entering email addresses.
 
 ## One-time setup
 
@@ -35,4 +35,3 @@ After deployment, open the Vercel URL and sign in as `Admin`. Change the initial
 - There is no email-based PIN recovery because users do not provide real email addresses. A Supabase project owner can reset an account from the Dashboard.
 - Browser reminders require notification permission and the page to be running or resumed. This app does not use a push-notification server to schedule reminders while the browser is fully closed.
 - Supabase's free project may pause after inactivity; check its current plan details when creating the project.
-

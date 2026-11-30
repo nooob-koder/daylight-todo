@@ -1,14 +1,15 @@
 {
-  "name": "Daylight — your day, in focus",
-  "short_name": "Daylight",
+  "name": "Sunshine — your day, in focus",
+  "short_name": "Sunshine",
+  "description": "A calm place to plan your day.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f8f6",
+  "background_color": "#000000",
   "theme_color": "#f7f8f6",
   "icons": [
     {
-      "src": "/icons/daylight.svg",
+      "src": "/icons/sunshine.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
