@@ -328,3 +328,35 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 @media(max-width:900px){.topbar{height:auto;min-height:54px;padding:5px 14px;display:flex;align-items:center;gap:9px}.mobile-brand{min-height:32px}.today-date{margin-left:auto}.menu-toggle{width:38px;height:38px}}
 
 @media(prefers-reduced-motion:reduce){.task-row.swipe-demo{animation:none!important}.task-row.swipe-demo .swipe-demo-label{opacity:1;animation:none!important}}
+
+/* Task completion is a two-way swipe, with the action revealed underneath. */
+.task-row{display:block;position:relative;overflow:hidden;touch-action:pan-y;background:transparent!important;transition:none}
+.task-row::before{content:"✓  Complete";position:absolute;inset:0;z-index:0;display:flex;align-items:center;padding:0 18px;background:#35ad78;color:#062b1b;font-size:12px;font-weight:700;opacity:0;transition:opacity .12s ease}
+.task-row.swipe-right::before{justify-content:flex-start;opacity:1}
+.task-row.swipe-left::before{justify-content:flex-end;opacity:1}
+.task-row-content{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:13px;min-height:72px;padding:10px 3px;background:var(--white);transform:translateX(var(--swipe-x,0px));transition:transform .12s cubic-bezier(.16,.85,.28,1)}
+.task-row.swipe-completing .task-row-content{transition:none}
+.task-row.swipe-completing.swipe-right .task-row-content{animation:taskCompleteRight .22s ease-in forwards}
+.task-row.swipe-completing.swipe-left .task-row-content{animation:taskCompleteLeft .22s ease-in forwards}
+.task-row.swipe-completing::before{opacity:1}
+@keyframes taskCompleteRight{to{transform:translateX(115%);opacity:.2}}
+@keyframes taskCompleteLeft{to{transform:translateX(-115%);opacity:.2}}
+.important-toggle{display:flex;align-items:center;gap:9px;min-height:43px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--white);color:var(--ink);font-size:13px}
+.important-toggle input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+.category-entry{position:relative}
+.category-emoji-picker{position:absolute;right:0;top:calc(100% + 8px);z-index:22;width:min(252px,calc(100vw - 64px));max-height:220px;overflow-y:auto;display:grid;grid-template-columns:repeat(6,minmax(30px,1fr));gap:5px;padding:9px;background:var(--white);border:1px solid var(--accent-line);border-radius:11px;box-shadow:0 14px 35px #0002}
+.category-emoji-picker[hidden]{display:none!important}
+.emoji-choice{display:grid;place-items:center;min-width:30px;height:34px;border:1px solid transparent;border-radius:7px;background:transparent;font-size:19px;cursor:pointer}
+.emoji-choice:hover,.emoji-choice.selected{border-color:var(--accent-line);background:var(--accent-soft)}
+:root[data-theme="dark"] .important-toggle,:root[data-theme="dark"] .category-emoji-picker{background:#000;border-color:#242424;color:#f3f3f3}
+.floating-actions.modal-open{display:none!important}
+.swipe-demo-label{position:absolute;top:50%;z-index:3;opacity:0;pointer-events:none;transform:translateY(-50%);padding:7px 10px;border-radius:999px;background:#35ad78;color:#062b1b;font-size:10px;font-weight:700;white-space:nowrap}
+.demo-complete-right{right:5px}.demo-complete-left{left:5px}
+.task-row.swipe-demo::before{justify-content:center;opacity:1}
+.task-row.swipe-demo .task-row-content{animation:swipeLessonContent 2.8s ease-in-out 1}
+.task-row.swipe-demo .demo-complete-right{animation:showSwipeRight 2.8s ease-in-out 1}
+.task-row.swipe-demo .demo-complete-left{animation:showSwipeLeft 2.8s ease-in-out 1}
+@keyframes swipeLessonContent{0%,12%{transform:translateX(0)}24%,34%{transform:translateX(48px)}42%{transform:translateX(0)}56%,66%{transform:translateX(-48px)}74%,100%{transform:translateX(0)}}
+@keyframes showSwipeRight{0%,18%,43%,100%{opacity:0}24%,34%{opacity:1}}
+@keyframes showSwipeLeft{0%,50%,75%,100%{opacity:0}57%,68%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.task-row.swipe-demo .task-row-content,.task-row.swipe-demo .swipe-demo-label{animation:none!important}.task-row.swipe-demo .swipe-demo-label{opacity:.9}}
