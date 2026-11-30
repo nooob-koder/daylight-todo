@@ -59,36 +59,35 @@ module.exports = async function adminRecover(req, res) {
     'Content-Type': 'application/json',
   };
 
-  let stage = 'Admin profile lookup';
+  let stage = 'Admin account lookup';
+  const adminUserId = 'dd627db0-2836-4bbb-9e2d-423ab1249ede';
   try {
-    const profileResponse = await fetch(
-      root + '/rest/v1/profiles?select=id&username=eq.Admin&role=eq.admin&limit=1',
-      { headers, signal: AbortSignal.timeout(10000) },
-    );
-    if (!profileResponse.ok) {
-      console.error('[admin recovery] profile lookup failed with HTTP ' + profileResponse.status);
-      return reply(res, 502, 'Could not locate the Admin profile.');
+    const userEndpoint = root + '/auth/v1/admin/users/' + adminUserId;
+    const userResponse = await fetch(userEndpoint, {
+      headers,
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!userResponse.ok) {
+      console.error('[admin recovery] account lookup failed with HTTP ' + userResponse.status);
+      return reply(res, 502, 'Could not locate the Admin account.');
     }
-    const profiles = await profileResponse.json();
-    if (!Array.isArray(profiles) || profiles.length !== 1 || !profiles[0].id) {
-      console.error('[admin recovery] profile lookup returned an unexpected result count');
-      return reply(res, 409, 'There must be exactly one Admin profile to reset.');
+    const adminUser = await userResponse.json();
+    if (adminUser.id !== adminUserId) {
+      console.error('[admin recovery] account lookup returned an unexpected user');
+      return reply(res, 409, 'Could not verify the Admin account.');
     }
 
     if (body.check === true) {
-      return reply(res, 200, 'Supabase connection is working and the Admin profile was found.');
+      return reply(res, 200, 'Supabase connection is working and the Admin account was found.');
     }
 
     stage = 'Admin password update';
-    const updateResponse = await fetch(
-      root + '/auth/v1/admin/users/' + encodeURIComponent(profiles[0].id),
-      {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ password }),
-        signal: AbortSignal.timeout(10000),
-      },
-    );
+    const updateResponse = await fetch(userEndpoint, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ password }),
+      signal: AbortSignal.timeout(10000),
+    });
     if (!updateResponse.ok) {
       console.error('[admin recovery] password update failed with HTTP ' + updateResponse.status);
       return reply(res, 502, 'Supabase could not update the Admin password.');
