@@ -388,3 +388,38 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .task-row.swipe-demo .demo-complete-right{left:5px;right:auto}
 .task-row.swipe-demo .demo-complete-left{right:5px;left:auto}
 .mode-preview.dark-preview{background:#171717;color:#f5f5f5}
+
+/* Desktop pane toolbar: date and menu belong with the section navigation. */
+@media(min-width:901px){
+ .main-content>.topbar{display:none!important}
+ .sidebar{position:relative}
+ .sidebar-utility{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:25px 0 21px;padding:0 4px}
+ .sidebar-utility .today-date{display:block;font-size:11px;white-space:nowrap}
+ .sidebar-utility .menu-toggle{width:36px;height:36px}
+ .sidebar-utility .app-menu{left:0;right:auto;top:calc(100% + 8px);width:235px}
+ .task-row{padding:0!important;min-height:0!important}
+ .task-row-content{grid-template-columns:minmax(0,1fr) auto auto;min-height:76px;padding:10px 8px}
+ .desktop-task-check{display:grid}
+ .swipe-action-preview,.swipe-demo-label{display:none!important}
+}
+/* Keep only mobile devices on the swipe interaction; give the preview the row's exact bounds. */
+.task-row{padding:0!important;min-height:0!important}
+.task-row-content{min-height:76px;padding:10px 8px}
+.swipe-action-preview{inset:0;border-radius:0}
+.task-row::before{top:14px;bottom:14px}
+@media(max-width:900px){
+ .app-shell{display:flex;flex-direction:column}
+ .sidebar{display:flex;width:100%;min-height:56px;padding:7px 14px;flex-direction:row;align-items:center;gap:12px;border-right:0;border-bottom:1px solid var(--line)}
+ .sidebar .brand{padding-left:0;font-size:17px;gap:8px}
+ .sidebar-utility{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 0 auto;padding:0}
+ .sidebar-utility .today-date{display:block;margin:0;font-size:10px}
+ .sidebar-utility .menu-toggle{width:38px;height:38px}
+ .sidebar-utility .app-menu{right:0;left:auto;top:calc(100% + 8px)}
+ .sidebar .side-label,.sidebar .nav-list,.sidebar .sidebar-bottom{display:none!important}
+ .main-content>.topbar{display:none!important}
+ .main-content{width:100%;min-width:0}
+ .desktop-task-check{display:none!important}
+ .task-row-content{grid-template-columns:minmax(0,1fr) auto}
+ .task-row{padding:0!important;min-height:0!important}
+}
+@media(prefers-reduced-motion:reduce){.swipe-action-preview{transition:none}}
