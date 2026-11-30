@@ -96,8 +96,11 @@ module.exports = async function adminRecover(req, res) {
     }
     return reply(res, 200, 'Admin password updated. You can sign in to Daylight now.');
   } catch (error) {
-    const detail = error && typeof error === 'object'
-      ? (error.cause && error.cause.code) || error.name || 'unknown error'
+    const cause = error && typeof error === 'object' && error.cause
+      ? error.cause
+      : error;
+    const detail = cause && typeof cause === 'object'
+      ? [cause.name, cause.code, cause.message].filter(Boolean).join(' ')
       : 'unknown error';
     console.error('[admin recovery] ' + stage + ' failed: ' + detail);
     return reply(res, 502, 'Could not reach Supabase. Try again shortly.');
