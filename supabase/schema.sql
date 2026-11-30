@@ -18,7 +18,9 @@ create table if not exists public.tasks (
   task_time time not null,
   reminder boolean not null default true,
   done boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  scheduled_at timestamptz,
+  reminder_sent_at timestamptz
 );
 
 create index if not exists tasks_user_date_idx on public.tasks (user_id, task_date, task_time);
@@ -116,3 +118,35 @@ $$;
 revoke all on function public.admin_delete_profile(uuid) from public, anon;
 grant execute on function public.admin_delete_profile(uuid) to authenticated;
 
+
+
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  endpoint text not null,
+  subscription jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists push_subscriptions_user_endpoint_unique
+  on public.push_subscriptions (user_id, endpoint);
+create index if not exists push_subscriptions_user_idx
+  on public.push_subscriptions (user_id);
+alter table public.push_subscriptions enable row level security;
+drop policy if exists push_subscriptions_read_own on public.push_subscriptions;
+create policy push_subscriptions_read_own on public.push_subscriptions
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists push_subscriptions_insert_own on public.push_subscriptions;
+create policy push_subscriptions_insert_own on public.push_subscriptions
+  for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists push_subscriptions_update_own on public.push_subscriptions;
+create policy push_subscriptions_update_own on public.push_subscriptions
+  for update to authenticated using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+drop policy if exists push_subscriptions_delete_own on public.push_subscriptions;
+create policy push_subscriptions_delete_own on public.push_subscriptions
+  for delete to authenticated using (user_id = (select auth.uid()));
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+create index if not exists tasks_due_reminders_idx
+  on public.tasks (scheduled_at)
+  where reminder = true and done = false and reminder_sent_at is null;
