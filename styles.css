@@ -430,3 +430,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .modal-backdrop:not([hidden]){animation:daylightBackdropIn .16s ease-out both}
 #taskModal:not([hidden]) .modal,#appearanceModal:not([hidden]) .modal{animation:daylightModalIn .23s cubic-bezier(.2,.75,.25,1) both}
 @media(prefers-reduced-motion:reduce){.modal-backdrop:not([hidden]),#taskModal:not([hidden]) .modal,#appearanceModal:not([hidden]) .modal{animation:none!important}}
+
+/* Repeat selector and desktop sidebar brand row */
+.repeat-row{margin-top:10px}
+.sidebar-brand-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.sidebar-brand-row .today-date{display:none}
+.sidebar-brand-row .app-menu{left:auto;right:0;top:calc(100% + 8px)}
+@media(min-width:901px){.sidebar-brand-row .menu-toggle{flex:none}.sidebar-utility{display:none!important}}
+@media(max-width:900px){
+ .sidebar-brand-row{justify-content:space-between}
+ .sidebar-brand-row .today-date{display:block;margin:0 4px 0 auto;font-size:10px;white-space:nowrap}
+ .sidebar-brand-row .app-menu{right:0;left:auto;top:calc(100% + 8px)}
+}
+
+.repeat-row .field-group{width:100%}.repeat-row .text-input{width:100%}
+@media(min-width:901px){.sidebar-brand-row .today-date{display:none!important}.sidebar-brand-row .menu-toggle{margin-left:auto}}
+.repeat-row .field-group{grid-column:1/-1}
