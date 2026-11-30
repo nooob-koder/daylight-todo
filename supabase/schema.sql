@@ -20,7 +20,10 @@ create table if not exists public.tasks (
   done boolean not null default false,
   created_at timestamptz not null default now(),
   scheduled_at timestamptz,
-  reminder_sent_at timestamptz
+  reminder_sent_at timestamptz,
+  task_group text not null default 'general' check (task_group in ('important','general')),
+  category text not null default 'General' check (char_length(category) between 1 and 40),
+  category_emoji text not null default '📌' check (char_length(category_emoji) between 1 and 8)
 );
 
 create index if not exists tasks_user_date_idx on public.tasks (user_id, task_date, task_time);
@@ -151,3 +154,20 @@ grant select, insert, update, delete on public.tasks, public.push_subscriptions 
 create index if not exists tasks_due_reminders_idx
   on public.tasks (scheduled_at)
   where reminder = true and done = false and reminder_sent_at is null;
+
+
+create or replace function public.update_own_profile_icon(p_icon text)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if (select auth.uid()) is null then raise exception 'Not authenticated'; end if;
+  if not (p_icon = any(array['🌿','🦊','🐼','🐸','🐻','🦄','🚀','🌟','🐙','🐨','🦋','🐯']::text[])) then
+    raise exception 'Icon is not available';
+  end if;
+  update public.profiles set icon = p_icon where id = (select auth.uid());
+  if not found then raise exception 'Profile not found'; end if;
+end;
+$$;
+revoke all on function public.update_own_profile_icon(text) from public, anon;
+grant execute on function public.update_own_profile_icon(text) to authenticated;

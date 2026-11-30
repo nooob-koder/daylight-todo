@@ -94,3 +94,29 @@ select cron.schedule(
     ) as request_id;
   $job$
 );
+
+
+alter table public.tasks
+  add column if not exists task_group text not null default 'general'
+    check (task_group in ('important','general')),
+  add column if not exists category text not null default 'General'
+    check (char_length(category) between 1 and 40),
+  add column if not exists category_emoji text not null default '📌'
+    check (char_length(category_emoji) between 1 and 8);
+
+
+create or replace function public.update_own_profile_icon(p_icon text)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if (select auth.uid()) is null then raise exception 'Not authenticated'; end if;
+  if not (p_icon = any(array['🌿','🦊','🐼','🐸','🐻','🦄','🚀','🌟','🐙','🐨','🦋','🐯']::text[])) then
+    raise exception 'Icon is not available';
+  end if;
+  update public.profiles set icon = p_icon where id = (select auth.uid());
+  if not found then raise exception 'Profile not found'; end if;
+end;
+$$;
+revoke all on function public.update_own_profile_icon(text) from public, anon;
+grant execute on function public.update_own_profile_icon(text) to authenticated;
