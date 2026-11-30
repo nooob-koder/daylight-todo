@@ -1,6 +1,6 @@
 (() => {
   const $ = selector => document.querySelector(selector);
-  const iconOptions=[['🦋','Butterfly'],['🕊️','Dove with leaves'],['🧚','Fairy'],['🐰','Bunny'],['🧸','Teddy bear'],['🚀','Rocket'],['🎈','Balloon'],['🚁','Helicopter'],['☄️','Meteor'],['🛸','UFO'],['🏄','Surfer'],['🥷','Ninja'],['🏹','Crossbow'],['🎯','Bullseye target'],['🎸','Guitar'],['👑','Crown'],['❄️','Snowflake'],['🔥','Fire'],['💀','Skull'],['💰','Moneybag'],['🪄','Magic wand']];
+  const iconOptions=[['🦋','Butterfly'],['🕊️','Dove with leaves'],['🧚','Fairy'],['🐰','Bunny'],['🧸','Teddy bear'],['🚀','Rocket'],['🎈','Balloon'],['🚁','Helicopter'],['☄️','Meteor'],['🛸','UFO'],['🏄','Surfer'],['🥷','Ninja'],['🏹','Crossbow'],['🎯','Bullseye target'],['🎸','Guitar'],['👑','Crown'],['❄️','Snowflake'],['🔥','Fire'],['💰','Moneybag'],['🪄','Magic wand']];
   const iconChoices=iconOptions.map(([icon])=>icon),iconLabels=Object.fromEntries(iconOptions);
   const profileIconFor=profile=>iconChoices.includes(profile?.icon)?profile.icon:iconChoices[0];
   const directionalProfileIcons=new Set(['🕊️','🧚','🚀','🚁','🏄','☄️','🏹']);
@@ -25,10 +25,10 @@
   function showToast(message){const node=$('#toast');node.textContent=message;node.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),2500)}
   const categoryEmojiMap=[
     {label:'Work',keys:['work','job','meeting','office','client'],icons:['💼','📊','🖥️']},
-    {label:'Health',keys:['health','doctor','medicine','gym','fitness'],icons:['💪','🩺','🥗']},
+    {label:'Health',keys:['health','doctor','medicine','gym','fitness'],icons:['💪','🩺','🍳']},
     {label:'Study',keys:['study','school','book','learn','exam'],icons:['📚','✏️','🎓']},
     {label:'Errands',keys:['errand','shop','buy','grocery','store'],icons:['🛒','📦','🚗']},
-    {label:'Home & family',keys:['family','home','house','clean','cook'],icons:['🏠','🍳','❤️']},
+    {label:'Home & family',keys:['family','home','house','clean','cook'],icons:['🏠','🥗','❤️']},
     {label:'Money',keys:['money','bill','bank','pay','finance'],icons:['💰','🏦','💳']},
     {label:'Travel',keys:['travel','trip','flight','holiday'],icons:['✈️','🧳','🌍']},
     {label:'Personal',keys:['personal','self','hobby','friend'],icons:['✨','💛','🌱']}
@@ -171,7 +171,7 @@
     const [heading,hint,emptyTitle,emptyText]=configs[view]||configs.important;
     $('#sectionTitle').textContent=heading;$('#sectionHint').textContent=hint;
     const greeting=greetingForNow();
-    $('#pageTitle').innerHTML=`<span class="greeting-accent">Good ${html(greeting.label)}</span>, ${html(currentProfile.username)} ${html(greeting.emoji)}`;
+    $('#pageTitle').innerHTML=`Good ${html(greeting.label)}, <span class="greeting-accent">${html(currentProfile.username)}</span> ${html(greeting.emoji)}`;
     $('#pageSubtitle').textContent=view==='completed'?'Every finished task is a small win.':'Choose one step and make it yours.';
     const categorySelect=$('#categoryFilter');
     const categoryOptions=[...new Map(tasks.map(task=>[categoryKey(task.category),String(task.category||'General').trim()||'General'])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
@@ -203,7 +203,9 @@
   async function saveTask(event){event.preventDefault();if(!selectedProfileId)return;fillTaskFieldsFromSpoken($('#taskTitle').value,false);const previousTask=editingId?tasks.find(task=>task.id===editingId):null;const repeatFrequency=$('#taskRepeat').value;const preserveRepeatAnchor=!!previousTask&&previousTask.repeat_frequency===repeatFrequency;const row={user_id:selectedProfileId,title:$('#taskTitle').value.trim(),task_date:$('#taskDate').value,task_time:$('#taskTime').value,scheduled_at:new Date($('#taskDate').value+'T'+$('#taskTime').value+':00').toISOString(),reminder_sent_at:null,task_group:$('#taskImportant').checked?'important':'general',done:$('#taskCompleted').checked,repeat_frequency:repeatFrequency,repeat_anchor_date:repeatFrequency==='none'?null:(preserveRepeatAnchor?(previousTask.repeat_anchor_date||previousTask.task_date):$('#taskDate').value),repeat_sequence:preserveRepeatAnchor?Number(previousTask.repeat_sequence||0):0,category:$('#taskCategory').value.trim()||'General',category_emoji:$('#categoryEmoji').textContent,reminder:$('#taskReminder').checked};if(!row.title)return;const reminderPermission=row.reminder?permissionForReminders():Promise.resolve(null);let result;if(editingId)result=await db.from('tasks').update(row).eq('id',editingId).eq('user_id',selectedProfileId);else result=await db.from('tasks').insert(row);if(result.error){showToast('Could not save this task.');console.error(result.error);return}closeModal($('#taskModal'));const wasEditing=!!editingId;editingId=null;if(previousTask?.done&&!row.done)view=row.task_group==='important'?'important':'general';await loadTasks();const permission=await reminderPermission;if(!row.reminder)showToast(wasEditing?'Task updated':'Task added to your day');else if(permission==='granted')showToast(wasEditing?'Task updated':'Task added — reminder enabled');else if(permission==='denied')showToast('Task saved. Allow notifications in your browser site settings.');else showToast('Task saved, but this browser cannot show notifications right now.');}
   function celebrateCompletion(){
     return new Promise(resolve=>{
-      const overlay=$('#celebrationOverlay');overlay.innerHTML='<div class="celebration-message"><span>🎉</span><strong>Look at you go!</strong></div>';
+      const headlines=['Look at you go!','One more bright moment!','That’s a lovely win!','You made it happen!','A little progress, a lot of pride!'];
+      let previous=Number(sessionStorage.getItem('sunshine.lastCelebration')||-1),next=Math.floor(Math.random()*headlines.length);if(headlines.length>1)while(next===previous)next=(next+1)%headlines.length;sessionStorage.setItem('sunshine.lastCelebration',String(next));
+      const overlay=$('#celebrationOverlay');overlay.innerHTML=`<div class="celebration-message"><span>🎉</span><strong>${headlines[next]}</strong></div>`;
       const colors=['#ff5a67','#ffc857','#52c985','#57a8ff','#b680ff','#ff8f4f'];
       for(let n=0;n<64;n++){const piece=document.createElement('i');piece.className='confetti-piece';piece.style.left=Math.random()*100+'%';piece.style.backgroundColor=colors[n%colors.length];piece.style.setProperty('--fall',(.9+Math.random()*1.2)+'s');piece.style.setProperty('--drift',(-100+Math.random()*200)+'px');piece.style.animationDelay=(Math.random()*.38)+'s';overlay.appendChild(piece)}
       overlay.hidden=false;window.setTimeout(()=>{overlay.hidden=true;overlay.innerHTML='';resolve()},1900);
@@ -334,3 +336,4 @@ function repeatDateForSequence(task,sequence){
   $('#voiceButton').onclick=startVoiceIntoTask;$('#floatingTaskButton').onclick=()=>openTask();$('#floatingActions').addEventListener('pointerdown',()=>{floatPauseUntil=Date.now()+1100});$('#deleteTask').onclick=deleteEditingTask;$('#clearCompleted').onclick=clearCompletedTasks;
   window.addEventListener('focus',()=>{if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()}});getNotificationWorker();setInterval(checkReminders,15000);startDailyQuotes();boot();
 })();
+
