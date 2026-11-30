@@ -565,4 +565,38 @@ button{transition:color .16s ease,background-color .16s ease,border-color .16s e
 :root[data-theme="dark"] .date-time-trigger{border-color:#303a34;color:#e8ede9}
 :root[data-theme="dark"] .date-time-trigger:hover{background:#050505;border-color:#303a34;color:#e8ede9}
 @media(max-width:520px){.date-time-controls{margin-top:13px;gap:5px}.date-time-trigger{min-width:70px;padding:0 5px;font-size:12px}.date-time-control:nth-child(2) .date-time-trigger{min-width:82px}.date-time-controls .repeat-row .text-input{padding-left:6px;padding-right:4px;font-size:10px}}
+:root{--wash:#fff;--white:#fff;--line:#e5e5e5}
+body{background:#fff}
+.modal{background:#fff!important}
+.task-classification{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.task-classification .field-group{min-width:0}
+.task-classification .field-label,.date-time-control>.field-label,.date-time-controls .repeat-row>.field-label{margin-bottom:7px;font-size:10px;line-height:1.2}
+.important-toggle{width:100%;height:42px;min-height:42px;padding:0 12px;font-size:16px}
+.important-toggle input{width:17px;height:17px;flex:none}
+.category-entry{display:flex;gap:6px}
+.category-entry>.text-input{height:42px;min-width:0;flex:1;font-size:16px}
+.category-entry>.category-emoji{width:42px;height:42px;flex:none;background:#fff;border-color:#e5e5e5;color:#222}
+.date-time-controls{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr) minmax(0,1.22fr);align-items:end;gap:8px;margin-top:16px}
+.date-time-control{min-width:0}
+.date-time-trigger,:root[data-theme="dark"] .date-time-trigger{width:100%;min-width:0;height:42px;justify-content:flex-start;gap:6px;padding:0 8px;border:1px solid #e5e5e5;border-radius:6px;background:#fff;color:#222;font-size:16px;font-weight:400}
+.date-time-trigger svg{width:16px;height:16px;stroke:#777}
+.date-time-controls .repeat-row{min-width:0;width:auto;margin:0}
+.date-time-controls .repeat-row>.field-label{display:block}
+.date-time-controls .repeat-row .text-input{width:100%;height:42px;padding:0 8px;border:1px solid #e5e5e5;border-radius:6px;background:#fff;color:#222;font-size:16px}
+.date-time-picker:not([hidden]){width:min(176px,calc(100vw - 60px));height:42px;border-color:#ddd;background:#fff;color:#222;font-size:16px}
+#taskModal .text-input:focus{border-color:#888;box-shadow:0 0 0 2px #00000012}
+#taskModal .date-time-trigger:focus-visible{outline:2px solid #888;outline-offset:2px}
+#taskModal .date-time-trigger:hover{background:#fff;border-color:#e5e5e5;color:#222}
+#taskModal .cancel-btn{background:#fff;border-color:#dedede;color:#333}
+#taskModal .cancel-btn:hover{background:#f7f7f7;border-color:#c8c8c8;color:#111}
+:root[data-theme="dark"]{--wash:#000;--white:#000;--line:#292929;--ink:#f4f4f4}
+:root[data-theme="dark"] body,:root[data-theme="dark"] .modal{background:#000!important}
+:root[data-theme="dark"] .task-classification .important-toggle,:root[data-theme="dark"] .category-entry>.text-input,:root[data-theme="dark"] .category-entry>.category-emoji,:root[data-theme="dark"] .date-time-trigger,:root[data-theme="dark"] .date-time-controls .repeat-row .text-input,:root[data-theme="dark"] .date-time-picker:not([hidden]),:root[data-theme="dark"] #taskModal .cancel-btn{background:#000!important;border-color:#292929;color:#f4f4f4}
+:root[data-theme="dark"] .date-time-trigger svg{stroke:#aaa}
+:root[data-theme="dark"] #taskModal .cancel-btn:hover{background:#111!important;border-color:#444;color:#fff}
+:root[data-theme="dark"] #taskModal .text-input:focus{border-color:#666;box-shadow:0 0 0 2px #ffffff10}
+:root[data-theme="dark"] #taskModal .date-time-trigger:focus-visible{outline-color:#888}
+:root[data-theme="dark"] #taskModal .date-time-trigger:hover{background:#000!important;border-color:#292929;color:#f4f4f4}
+@media(max-width:420px){.date-time-controls{grid-template-columns:minmax(0,.92fr) minmax(0,1fr) minmax(0,1.22fr);gap:5px}.date-time-trigger{gap:4px;padding:0 5px;font-size:16px}.date-time-controls .repeat-row .text-input{padding:0 5px;font-size:16px}}
+@media(max-width:360px){.date-time-controls{grid-template-columns:42px 42px minmax(0,1fr);gap:7px}.date-time-control .date-time-trigger{width:42px;justify-content:center;padding:0}.date-time-control .date-time-trigger span{display:none}}
 
