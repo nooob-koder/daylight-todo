@@ -158,7 +158,7 @@ create index if not exists tasks_due_reminders_idx
 
 create or replace function public.update_own_profile_icon(p_icon text)
 returns void
-language plpgsql security definer set search_path = ''
+language plpgsql security invoker set search_path = ''
 as $$
 begin
   if (select auth.uid()) is null then raise exception 'Not authenticated'; end if;
