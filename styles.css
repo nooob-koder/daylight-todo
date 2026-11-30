@@ -529,8 +529,11 @@ button{transition:color .16s ease,background-color .16s ease,border-color .16s e
 .profile-icon-choice:nth-child(21){grid-column:auto}
 .toast{background:var(--accent-dark);color:#fff;box-shadow:0 7px 24px color-mix(in srgb,var(--accent) 24%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);transition:opacity .18s,transform .18s,background-color .2s,border-color .2s}
 :root[data-theme="dark"][data-scheme="white"] .toast{background:#fff;color:#090909;border-color:#fff}
-.task-voice-btn{box-shadow:0 0 8px var(--accent-line),0 0 15px color-mix(in srgb,var(--accent) 16%,transparent);transition:background .18s,color .18s,box-shadow .18s,transform .18s}
-.task-voice-btn:hover{box-shadow:0 0 11px var(--accent-line),0 0 18px color-mix(in srgb,var(--accent) 25%,transparent);transform:translateY(-50%) scale(1.035)}
-.task-voice-btn.listening{box-shadow:0 0 0 4px var(--accent-soft),0 0 18px color-mix(in srgb,var(--accent) 38%,transparent)}
-.sunshine-mark path:last-child{stroke-width:2.5}
+.task-voice-btn,:root[data-theme="dark"] .task-voice-btn{background:transparent!important;box-shadow:none!important;transition:color .18s,transform .18s}
+.task-voice-btn:hover,:root[data-theme="dark"] .task-voice-btn:hover{background:transparent!important;box-shadow:none!important;transform:translateY(-50%) scale(1.035)}
+.task-voice-btn svg{filter:drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 28%,transparent));transition:filter .18s}
+.task-voice-btn:hover svg{filter:drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 45%,transparent))}
+.task-voice-btn.listening svg{animation:voice-icon-glow 1s ease-in-out infinite alternate}
+@keyframes voice-icon-glow{to{filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 58%,transparent))}}
+.sunshine-mark path:last-child{stroke-width:2.3}
 
