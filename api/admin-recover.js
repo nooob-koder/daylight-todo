@@ -103,6 +103,9 @@ module.exports = async function adminRecover(req, res) {
       ? [cause.name, cause.code, cause.message].filter(Boolean).join(' ')
       : 'unknown error';
     console.error('[admin recovery] ' + stage + ' failed: ' + detail);
+    if (body.check === true) {
+      return reply(res, 502, 'Read-only check failed during ' + stage + ': ' + detail);
+    }
     return reply(res, 502, 'Could not reach Supabase. Try again shortly.');
   }
 };
