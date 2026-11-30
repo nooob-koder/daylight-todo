@@ -48,6 +48,7 @@ drop policy if exists push_subscriptions_delete_own on public.push_subscriptions
 create policy push_subscriptions_delete_own on public.push_subscriptions
   for delete to authenticated using (user_id = (select auth.uid()));
 grant select, insert, update, delete on public.push_subscriptions to authenticated;
+grant select, insert, update, delete on public.tasks, public.push_subscriptions to service_role;
 
 create or replace function public.get_daylight_push_config()
 returns table(vapid_public_key text, vapid_private_key text, vapid_subject text)
