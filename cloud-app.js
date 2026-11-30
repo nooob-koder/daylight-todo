@@ -186,7 +186,7 @@
       return `<article class="task-row task-${group} ${t.done?'is-done':''}" data-id="${html(t.id)}">
         <div class="task-row-content"><div class="task-main"><button type="button" class="task-name task-name-button" data-action="edit" aria-label="Edit ${html(t.title)}">${html(t.title)}</button><div class="task-time">${timeLabel(t.task_time)} · ${html(dateLabel)}${t.reminder?' · Reminder on':''}${t.repeat_frequency&&t.repeat_frequency!=='none'?' · '+repeatLabel(t.repeat_frequency):''}</div><div class="task-category-label">${html(t.category||'General')}</div></div>
         <button type="button" class="task-category-emoji" data-action="edit" aria-label="Edit task category: ${html(t.category||'General')}" title="Edit task">${html(t.category_emoji||'📌')}</button><button type="button" class="task-check desktop-task-check" aria-label="${t.done?'Mark incomplete':'Complete task'}" data-action="toggle" aria-pressed="${t.done?'true':'false'}">${t.done?'✓':''}</button></div><span class="swipe-action-preview" aria-hidden="true">✓</span>
-        
+
       </article>`;
     }).join('');
     $('#emptyState').hidden=list.length>0;$('#emptyTitle').textContent=isSearching||categoryFilter?'No matching tasks':emptyTitle;$('#emptyText').textContent=isSearching||categoryFilter?'Try another search or category.':emptyText;
@@ -286,13 +286,16 @@ function repeatDateForSequence(task,sequence){
   $('#addProfile').onclick=async()=>{closeModal($('#usersModal'));await db.auth.signOut();showAuth('signup')};$('#signOut').onclick=async()=>{closeAppMenu();await db.auth.signOut();authUser=null;currentProfile=null;profiles=[];tasks=[];showAuth('login')};
   function closeAppMenu(){const menu=$('#appMenu'),toggle=$('#menuToggle');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false')}
   $('#menuToggle').onclick=()=>{const menu=$('#appMenu'),open=menu.hidden;menu.hidden=!open;$('#menuToggle').setAttribute('aria-expanded',String(open))};
-  function closeSearch(){const panel=$('#searchPanel');if(panel)panel.hidden=true;$('#searchToggle').setAttribute('aria-expanded','false')}
-  $('#searchToggle').onclick=()=>{const panel=$('#searchPanel'),open=panel.hidden;panel.hidden=!open;$('#searchToggle').setAttribute('aria-expanded',String(open));if(open)$('#taskSearch').focus()};
+  function openSearch(){const panel=$('#searchPanel');panel.hidden=false;panel.classList.remove('search-exit');panel.classList.add('search-enter');$('#searchToggle').setAttribute('aria-expanded','true');requestAnimationFrame(()=>$('#taskSearch').focus())}
+  function closeSearch(){const panel=$('#searchPanel');if(!panel||panel.hidden||panel.classList.contains('search-exit'))return;$('#searchToggle').setAttribute('aria-expanded','false');panel.classList.remove('search-enter');panel.classList.add('search-exit');setTimeout(()=>{if(panel.classList.contains('search-exit')){panel.hidden=true;panel.classList.remove('search-exit')}},180)}
+  $('#searchToggle').onclick=()=>{const panel=$('#searchPanel');if(panel.hidden||panel.classList.contains('search-exit'))openSearch();else closeSearch()};
   $('#taskSearch').addEventListener('input',event=>{searchQuery=event.target.value;render()});
   $('#clearSearch').onclick=()=>{$('#taskSearch').value='';searchQuery='';render();$('#taskSearch').focus()};
   $('#categoryFilter').addEventListener('change',event=>{categoryFilter=event.target.value;render()});
-  document.addEventListener('click',e=>{if(!e.target.closest('#appMenu')&&!e.target.closest('#menuToggle'))closeAppMenu();if(!e.target.closest('#searchPanel')&&!e.target.closest('#searchToggle'))closeSearch()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAppMenu();closeSearch()}});$('#floatingMotionToggle').addEventListener('change',event=>updateAppearance('floating',event.target.checked));
+  function closeCategoryFilter(){const panel=$('#categoryFilterPanel');if(panel)panel.hidden=true;$('#filterToggle').setAttribute('aria-expanded','false')}
+  $('#filterToggle').onclick=()=>{const panel=$('#categoryFilterPanel'),open=panel.hidden;panel.hidden=!open;$('#filterToggle').setAttribute('aria-expanded',String(open))};
+  document.addEventListener('click',e=>{if(!e.target.closest('#appMenu')&&!e.target.closest('#menuToggle'))closeAppMenu();if(!e.target.closest('#searchPanel')&&!e.target.closest('#searchToggle'))closeSearch();if(!e.target.closest('.category-filter-control'))closeCategoryFilter()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAppMenu();closeSearch();closeCategoryFilter()}});$('#floatingMotionToggle').addEventListener('change',event=>updateAppearance('floating',event.target.checked));
   $('#userPicker').addEventListener('change',async()=>{selectedProfileId=$('#userPicker').value;pushSubscriptionActive=false;await loadTasks();await refreshPushState();checkReminders()});$('#manageUsers').onclick=()=>{closeAppMenu();renderUsers()};$('#userList').addEventListener('click',deleteProfile);$('#openAppearance').onclick=()=>{closeAppMenu();$('#appearanceModal').hidden=false;refreshPushState();renderProfileIconSettings()};$('#enablePush').onclick=togglePushSubscription;$('#profileIconSettings').addEventListener('click',saveProfileIcon);$('#categoryEmoji').onclick=()=>{const picker=$('#categoryEmojiPicker');paintCategoryEmojiPicker();picker.hidden=!picker.hidden;$('#categoryEmoji').setAttribute('aria-expanded',String(!picker.hidden))};$('#categoryEmojiPicker').addEventListener('click',chooseCategoryEmoji);document.addEventListener('click',event=>{if(!event.target.closest('.category-entry')){$('#categoryEmojiPicker').hidden=true;$('#categoryEmoji').setAttribute('aria-expanded','false')}});$('#taskCategory').addEventListener('input',()=>{categoryEmojiWasChosen=false;refreshCategoryEmoji()});
   let floatX=20,floatY=150,floatVx=58,floatVy=43,floatLast=0,floatFrame=0,floatPauseUntil=0;
   function setFloatingMode(enabled){const node=$('#floatingActions');if(!node)return;node.classList.toggle('is-static',!enabled);if(!enabled){if(floatFrame)cancelAnimationFrame(floatFrame);floatFrame=0;node.style.transform='';return}if(!floatFrame)initFloatingActions()}
@@ -328,4 +331,3 @@ function repeatDateForSequence(task,sequence){
   $('#voiceButton').onclick=startVoiceIntoTask;$('#floatingTaskButton').onclick=()=>openTask();$('#floatingActions').addEventListener('pointerdown',()=>{floatPauseUntil=Date.now()+1100});$('#deleteTask').onclick=deleteEditingTask;$('#clearCompleted').onclick=clearCompletedTasks;
   window.addEventListener('focus',()=>{if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()}});getNotificationWorker();setInterval(checkReminders,15000);startDailyQuotes();boot();
 })();
-
