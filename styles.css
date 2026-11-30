@@ -169,3 +169,57 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
  .modal{max-height:calc(100dvh - 24px);overflow-y:auto}
 }
 @media(prefers-reduced-motion:reduce){.celebration-message,.confetti-piece{animation-duration:.01ms!important}.floating-actions{will-change:auto}}
+
+/* Compact mobile header, balanced task rows, and popup actions */
+@media(max-width:520px){
+  .topbar{height:62px;padding:0 12px;gap:8px;align-items:center;justify-content:space-between}
+  .mobile-brand{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:16px}
+  .today-date,.topbar>.avatar{display:none!important}
+  .header-tools{align-items:center;gap:4px;min-width:0}
+  .user-picker-label{display:none!important}
+  .user-picker{width:78px;min-width:78px;max-width:78px;padding:0 4px;font-size:10px}
+  .header-button,.header-button:after{width:36px;min-width:36px;max-width:36px;height:36px}
+  .header-button .header-icon{width:16px;height:16px}
+}
+.task-row{grid-template-columns:minmax(0,1fr) 32px 32px;gap:10px;padding-left:15px;padding-right:4px}
+.task-main{grid-column:1;grid-row:auto;min-width:0}
+.task-category-emoji{grid-column:2;grid-row:auto;width:32px;height:36px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:inherit;cursor:pointer}
+.task-check{grid-column:3;grid-row:auto;justify-self:end}
+.task-actions{display:none!important}
+.task-name-button{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.task-name-button:hover{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.task-name-button:focus-visible,.task-category-emoji:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.task-category-emoji:hover{transform:scale(1.08)}
+.task-check{width:25px;height:25px;border-radius:7px}
+@media(max-width:620px){
+  .task-row{grid-template-columns:minmax(0,1fr) 29px 29px;gap:7px;padding:12px 3px 12px 13px}
+  .task-category-emoji{width:29px;font-size:19px}
+  .task-check{width:25px;height:25px}
+}
+.task-modal-voice{display:flex;justify-content:flex-start;margin:-10px 0 17px}
+.inline-voice-btn{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:8px 11px;border:1px solid #e5ece6;border-radius:8px;background:transparent;color:var(--accent-dark);font-size:11px;font-weight:600}
+.inline-voice-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.delete-task-btn{border:1px solid #f0d6d6;border-radius:6px;background:transparent;color:#c74a54;padding:10px 12px;font-size:11px;font-weight:600}
+.delete-task-btn:hover{background:#fff1f1}
+.modal-actions{gap:7px}
+.floating-profile-task{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit;font-size:43px;filter:drop-shadow(0 3px 5px #0004)}
+.floating-profile-task:hover{background:transparent!important;transform:scale(1.1)}
+.floating-actions{gap:2px}
+.celebration-message{box-sizing:border-box;width:min(88vw,360px);padding:20px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.celebration-message strong{display:block;max-width:100%;font-size:clamp(24px,7vw,42px);line-height:1.2;white-space:normal}
+.celebration-message span{display:block;line-height:1}
+@keyframes party-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.45)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+:root[data-theme="dark"] .inline-voice-btn{background:#070707;border-color:#262626;color:#e3eee5}
+:root[data-theme="dark"] .delete-task-btn{background:#100707;border-color:#402426;color:#ffa3aa}
+@media(max-width:360px){.topbar{padding-left:9px;padding-right:9px;gap:4px}.mobile-brand{font-size:15px}.user-picker{width:69px;min-width:69px;max-width:69px}.header-button,.header-button:after{width:33px;min-width:33px;max-width:33px;height:34px}.header-tools{gap:3px}}
+
+@media(min-width:521px) and (max-width:900px){
+  .topbar{justify-content:space-between;gap:8px}
+  .today-date,.topbar>.avatar{display:none!important}
+  .header-tools{gap:5px}
+  .user-picker-label{display:none!important}
+  .user-picker{width:96px;min-width:96px;max-width:96px}
+  .header-button{width:40px;min-width:40px;max-width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:0!important}
+  .header-button-label{display:none!important}
+  .header-button .header-icon{display:block;width:17px;height:17px}
+}
