@@ -423,3 +423,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
  .task-row{padding:0!important;min-height:0!important}
 }
 @media(prefers-reduced-motion:reduce){.swipe-action-preview{transition:none}}
+
+/* Gentle entry for task and appearance dialogs */
+@keyframes daylightBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes daylightModalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-backdrop:not([hidden]){animation:daylightBackdropIn .16s ease-out both}
+#taskModal:not([hidden]) .modal,#appearanceModal:not([hidden]) .modal{animation:daylightModalIn .23s cubic-bezier(.2,.75,.25,1) both}
+@media(prefers-reduced-motion:reduce){.modal-backdrop:not([hidden]),#taskModal:not([hidden]) .modal,#appearanceModal:not([hidden]) .modal{animation:none!important}}
