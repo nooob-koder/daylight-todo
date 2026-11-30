@@ -60,17 +60,27 @@ module.exports = async function adminRecover(req, res) {
     'Content-Type': 'application/json',
   };
 
+  let stage = 'Admin profile lookup';
   try {
     const profileResponse = await fetch(
       root + '/rest/v1/profiles?select=id&username=eq.Admin&role=eq.admin&limit=1',
       { headers, signal: AbortSignal.timeout(10000) },
     );
-    if (!profileResponse.ok) return reply(res, 502, 'Could not locate the Admin profile.');
+    if (!profileResponse.ok) {
+      console.error('[admin recovery] profile lookup failed with HTTP ' + profileResponse.status);
+      return reply(res, 502, 'Could not locate the Admin profile.');
+    }
     const profiles = await profileResponse.json();
     if (!Array.isArray(profiles) || profiles.length !== 1 || !profiles[0].id) {
+      console.error('[admin recovery] profile lookup returned an unexpected result count');
       return reply(res, 409, 'There must be exactly one Admin profile to reset.');
     }
 
+    if (body.check === true) {
+      return reply(res, 200, 'Supabase connection is working and the Admin profile was found.');
+    }
+
+    stage = 'Admin password update';
     const updateResponse = await fetch(
       root + '/auth/v1/admin/users/' + encodeURIComponent(profiles[0].id),
       {
@@ -81,10 +91,15 @@ module.exports = async function adminRecover(req, res) {
       },
     );
     if (!updateResponse.ok) {
+      console.error('[admin recovery] password update failed with HTTP ' + updateResponse.status);
       return reply(res, 502, 'Supabase could not update the Admin password.');
     }
     return reply(res, 200, 'Admin password updated. You can sign in to Daylight now.');
-  } catch {
+  } catch (error) {
+    const detail = error && typeof error === 'object'
+      ? (error.cause && error.cause.code) || error.name || 'unknown error'
+      : 'unknown error';
+    console.error('[admin recovery] ' + stage + ' failed: ' + detail);
     return reply(res, 502, 'Could not reach Supabase. Try again shortly.');
   }
 };
