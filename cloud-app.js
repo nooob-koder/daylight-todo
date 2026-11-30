@@ -111,6 +111,28 @@
   }
   function renderProfileControls(){const isAdmin=currentProfile.role==='admin';$('#userPicker').hidden=!isAdmin;$('#manageUsers').hidden=!isAdmin;$('#avatar').textContent=currentProfile.icon||'🌿';$('#avatar').setAttribute('aria-label',`${currentProfile.username} profile`);$('#userPicker').innerHTML=profiles.map(p=>`<option value="${html(p.id)}" ${p.id===selectedProfileId?'selected':''}>${html(p.icon)} ${html(p.username)}${p.role==='admin'?' · Admin':''}</option>`).join('')}
   async function loadTasks(){const {data,error}=await db.from('tasks').select('*').eq('user_id',selectedProfileId).order('task_date').order('task_time');if(error){showToast('Could not load tasks. Check your connection.');console.error(error);return}tasks=data||[];render()}
+  const dailyQuotes=[
+    'Small steps still move the day forward.',
+    'Make room for what matters today.',
+    'A clear next step is enough to begin.',
+    'Progress grows with every small finish.',
+    'Your day gets lighter, one task at a time.',
+    'Choose one thing, then give it your attention.',
+    'A calmer day starts with the next small step.'
+  ];
+  let dailyQuoteIndex=0;
+  function paintDailyQuote(){
+    const quote=dailyQuotes[dailyQuoteIndex];
+    const sidebar=$('#sidebarQuote'),bottom=$('#bottomQuote');
+    [sidebar,bottom].forEach(node=>{if(node){node.classList.remove('quote-changing');node.textContent=quote}});
+  }
+  function rotateDailyQuote(){
+    dailyQuoteIndex=(dailyQuoteIndex+1)%dailyQuotes.length;
+    const nodes=[$('#sidebarQuote'),$('#bottomQuote')].filter(Boolean);
+    nodes.forEach(node=>node.classList.add('quote-changing'));
+    window.setTimeout(paintDailyQuote,220);
+  }
+  function startDailyQuotes(){dailyQuoteIndex=Math.floor(Math.random()*dailyQuotes.length);paintDailyQuote();window.setInterval(rotateDailyQuote,8000)}
   function greetingForNow(){
     const hour=new Date().getHours();
     if(hour>=5&&hour<12)return {label:'Morning',emoji:'🌤️'};
@@ -123,7 +145,7 @@
     const active=tasks.filter(t=>!t.done),completed=tasks.filter(t=>t.done);
     const important=active.filter(t=>t.task_group==='important').sort(sortTasks);
     const general=active.filter(t=>t.task_group!=='important').sort(sortTasks);
-    $('#importantCount').textContent=important.length;$('#generalCount').textContent=general.length;$('#completedCount').textContent=completed.length;
+    $('#importantCount').textContent=important.length;$('#generalCount').textContent=general.length;$('#completedCount').textContent=completed.length;$('#clearCompleted').hidden=view!=='completed'||completed.length===0;
     document.querySelectorAll('[data-view-count]').forEach(el=>el.textContent=el.dataset.viewCount==='important'?important.length:el.dataset.viewCount==='general'?general.length:completed.length);
     const configs={
       important:['Important tasks','The things that deserve your focus.','Nothing marked important','Add an important task when something needs your attention.'],
@@ -163,6 +185,7 @@
     });
   }
   async function deleteEditingTask(){if(!editingId)return;const {error}=await db.from('tasks').delete().eq('id',editingId).eq('user_id',selectedProfileId);if(error){console.error(error);showToast('Could not delete this task.');return}editingId=null;closeModal($('#taskModal'));await loadTasks();showToast('Task deleted')}
+  async function clearCompletedTasks(){const count=tasks.filter(task=>task.done).length;if(!count)return;const listName=profiles.find(profile=>profile.id===selectedProfileId)?.username||'this list';if(!window.confirm(`Clear all ${count} completed tasks from ${listName}'s list? This cannot be undone.`))return;const {error}=await db.from('tasks').delete().eq('user_id',selectedProfileId).eq('done',true);if(error){console.error(error);showToast('Could not clear completed tasks.');return}view='completed';await loadTasks();showToast('Completed tasks cleared.')}
   async function taskAction(event){const button=event.target.closest('[data-action]');if(!button)return;const row=button.closest('.task-row'),task=tasks.find(t=>t.id===row.dataset.id);if(!task)return;if(button.dataset.action==='edit'){openTask(task);return}const completing=button.dataset.action==='toggle'&&!task.done;let result;if(button.dataset.action==='toggle')result=await db.from('tasks').update({done:!task.done}).eq('id',task.id).eq('user_id',selectedProfileId);else if(button.dataset.action==='delete')result=await db.from('tasks').delete().eq('id',task.id).eq('user_id',selectedProfileId);if(result?.error){showToast('Could not update this task.');return}if(completing){await celebrateCompletion();view='completed'}else if(button.dataset.action==='toggle'&&task.done)view=task.task_group==='important'?'important':'general';await loadTasks();if(button.dataset.action==='delete')showToast('Task deleted');else showToast(completing?'Task completed — well done!':'Task moved back to your list')}
 
   const dayOffsets={today:0,tomorrow:1};function dateOffset(days){const d=new Date();d.setDate(d.getDate()+days);return dateKey(d)}
@@ -214,7 +237,7 @@
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>updateAppearance('mode',button.dataset.mode)));document.querySelectorAll('[data-scheme]').forEach(button=>button.addEventListener('click',()=>updateAppearance('scheme',button.dataset.scheme)));
   document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{view=button.dataset.view;render()}));$('#taskForm').addEventListener('submit',saveTask);$('#taskList').addEventListener('click',taskAction);
   document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>closeModal(button.closest('.modal-backdrop')));document.querySelectorAll('.modal-backdrop').forEach(backdrop=>backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModal(backdrop)}));document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.modal-backdrop').forEach(closeModal)});
-  function openVoice(){closeModal($('#taskModal'));voiceDraft=null;$('#voiceModal').hidden=false;$('#voiceResult').hidden=true;$('#voiceFallback').hidden=true;$('#voiceError').hidden=true;$('#voiceControl').hidden=false;$('#voiceStatus').textContent='Tap the microphone to start'}$('#voiceButton').onclick=openVoice;$('#floatingTaskButton').onclick=()=>openTask();$('#floatingActions').addEventListener('pointerdown',()=>{floatPauseUntil=Date.now()+1100});$('#deleteTask').onclick=deleteEditingTask;$('#micButton').onclick=startVoice;$('#retryVoice').onclick=()=>{ $('#voiceResult').hidden=true;$('#voiceFallback').hidden=true;$('#voiceError').hidden=true;$('#voiceControl').hidden=false;startVoice()};$('#voiceFallback').addEventListener('submit',event=>{event.preventDefault();const text=$('#voiceText').value.trim();if(text)showVoiceDraft(text)});$('#confirmVoice').onclick=saveVoiceTask;
-  window.addEventListener('focus',()=>{if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()}});getNotificationWorker();setInterval(checkReminders,15000);boot();
+  function openVoice(){closeModal($('#taskModal'));voiceDraft=null;$('#voiceModal').hidden=false;$('#voiceResult').hidden=true;$('#voiceFallback').hidden=true;$('#voiceError').hidden=true;$('#voiceControl').hidden=false;$('#voiceStatus').textContent='Tap the microphone to start'}$('#voiceButton').onclick=openVoice;$('#floatingTaskButton').onclick=()=>openTask();$('#floatingActions').addEventListener('pointerdown',()=>{floatPauseUntil=Date.now()+1100});$('#deleteTask').onclick=deleteEditingTask;$('#clearCompleted').onclick=clearCompletedTasks;$('#micButton').onclick=startVoice;$('#retryVoice').onclick=()=>{ $('#voiceResult').hidden=true;$('#voiceFallback').hidden=true;$('#voiceError').hidden=true;$('#voiceControl').hidden=false;startVoice()};$('#voiceFallback').addEventListener('submit',event=>{event.preventDefault();const text=$('#voiceText').value.trim();if(text)showVoiceDraft(text)});$('#confirmVoice').onclick=saveVoiceTask;
+  window.addEventListener('focus',()=>{if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()}});getNotificationWorker();setInterval(checkReminders,15000);startDailyQuotes();boot();
 })();
 
