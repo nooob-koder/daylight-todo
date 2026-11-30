@@ -1,9 +1,10 @@
 (() => {
   const $ = selector => document.querySelector(selector);
-  const iconOptions=[['🦋','Butterfly'],['🕊️','Dove with leaves'],['🧚','Fairy'],['🐰','Bunny'],['🧸','Teddy bear'],['🚀','Rocket'],['🎈','Balloon'],['🚁','Helicopter'],['☄️','Meteor'],['🛸','UFO'],['🏄','Surfer'],['🥷','Ninja'],['🏹','Crossbow'],['🎯','Bullseye target'],['🎸','Guitar'],['👑','Crown'],['❄️','Snowflake'],['🔥','Fire'],['💰','Moneybag'],['🪄','Magic wand']];
+  const iconOptions=[['🦋','Butterfly'],['🕊️','Dove with leaves'],['🧚','Fairy'],['🌻','Sunflower'],['🧸','Teddy bear'],['🚀','Rocket'],['🎈','Balloon'],['🚁','Helicopter'],['☄️','Meteor'],['🛸','UFO'],['🏄','Surfer'],['🥷','Ninja'],['🏮','Lantern'],['🎯','Bullseye target'],['🎸','Guitar'],['👑','Crown'],['❄️','Snowflake'],['🔥','Fire'],['💰','Moneybag'],['🪄','Magic wand'],['🔮','Crystal ball'],['🦚','Peacock'],['🎀','Pink ribbon'],['💎','Diamond'],['💭','Thought bubble']];
   const iconChoices=iconOptions.map(([icon])=>icon),iconLabels=Object.fromEntries(iconOptions);
   const profileIconFor=profile=>iconChoices.includes(profile?.icon)?profile.icon:iconChoices[0];
-  const directionalProfileIcons=new Set(['🕊️','🧚','🚀','🚁','🏄','☄️','🏹']);
+  const directionalProfileIcons=new Set(iconChoices);
+  const reverseFacingProfileIcons=new Set(['🚁','☄️','🏄','🪄']);
   const dateKey = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
   const todayKey = dateKey(new Date());
   const fromDateKey = value => { const [y,m,d]=value.split('-').map(Number); return new Date(y,m-1,d); };
@@ -203,9 +204,9 @@
   async function saveTask(event){event.preventDefault();if(!selectedProfileId)return;fillTaskFieldsFromSpoken($('#taskTitle').value,false);const previousTask=editingId?tasks.find(task=>task.id===editingId):null;const repeatFrequency=$('#taskRepeat').value;const preserveRepeatAnchor=!!previousTask&&previousTask.repeat_frequency===repeatFrequency;const row={user_id:selectedProfileId,title:$('#taskTitle').value.trim(),task_date:$('#taskDate').value,task_time:$('#taskTime').value,scheduled_at:new Date($('#taskDate').value+'T'+$('#taskTime').value+':00').toISOString(),reminder_sent_at:null,task_group:$('#taskImportant').checked?'important':'general',done:$('#taskCompleted').checked,repeat_frequency:repeatFrequency,repeat_anchor_date:repeatFrequency==='none'?null:(preserveRepeatAnchor?(previousTask.repeat_anchor_date||previousTask.task_date):$('#taskDate').value),repeat_sequence:preserveRepeatAnchor?Number(previousTask.repeat_sequence||0):0,category:$('#taskCategory').value.trim()||'General',category_emoji:$('#categoryEmoji').textContent,reminder:$('#taskReminder').checked};if(!row.title)return;const reminderPermission=row.reminder?permissionForReminders():Promise.resolve(null);let result;if(editingId)result=await db.from('tasks').update(row).eq('id',editingId).eq('user_id',selectedProfileId);else result=await db.from('tasks').insert(row);if(result.error){showToast('Could not save this task.');console.error(result.error);return}closeModal($('#taskModal'));const wasEditing=!!editingId;editingId=null;if(previousTask?.done&&!row.done)view=row.task_group==='important'?'important':'general';await loadTasks();const permission=await reminderPermission;if(!row.reminder)showToast(wasEditing?'Task updated':'Task added to your day');else if(permission==='granted')showToast(wasEditing?'Task updated':'Task added — reminder enabled');else if(permission==='denied')showToast('Task saved. Allow notifications in your browser site settings.');else showToast('Task saved, but this browser cannot show notifications right now.');}
   function celebrateCompletion(){
     return new Promise(resolve=>{
-      const headlines=['Look at you go!','One more bright moment!','That’s a lovely win!','You made it happen!','A little progress, a lot of pride!'];
-      let previous=Number(sessionStorage.getItem('sunshine.lastCelebration')||-1),next=Math.floor(Math.random()*headlines.length);if(headlines.length>1)while(next===previous)next=(next+1)%headlines.length;sessionStorage.setItem('sunshine.lastCelebration',String(next));
-      const overlay=$('#celebrationOverlay');overlay.innerHTML=`<div class="celebration-message"><span>🎉</span><strong>${headlines[next]}</strong></div>`;
+      const alternatives=['One more bright moment!','That’s a lovely win!','You made it happen!','A little progress, a lot of pride!'];
+      const headline=Math.random()<.65?'Look at you!':alternatives[Math.floor(Math.random()*alternatives.length)];
+      const overlay=$('#celebrationOverlay');overlay.innerHTML=`<div class="celebration-message"><span>🎉</span><strong>${headline}</strong></div>`;
       const colors=['#ff5a67','#ffc857','#52c985','#57a8ff','#b680ff','#ff8f4f'];
       for(let n=0;n<64;n++){const piece=document.createElement('i');piece.className='confetti-piece';piece.style.left=Math.random()*100+'%';piece.style.backgroundColor=colors[n%colors.length];piece.style.setProperty('--fall',(.9+Math.random()*1.2)+'s');piece.style.setProperty('--drift',(-100+Math.random()*200)+'px');piece.style.animationDelay=(Math.random()*.38)+'s';overlay.appendChild(piece)}
       overlay.hidden=false;window.setTimeout(()=>{overlay.hidden=true;overlay.innerHTML='';resolve()},1900);
@@ -321,7 +322,7 @@ function repeatDateForSequence(task,sequence){
       if(floatY<72||floatY>maxY){floatY=Math.max(72,Math.min(maxY,floatY));floatVy=-Math.sign(floatVy)*(35+Math.random()*48);floatVx+=(Math.random()-.5)*20}
     }
     node.style.transform=`translate3d(${floatX}px,${floatY}px,0)`;
-    const icon=$('#floatingProfileIcon');if(icon)icon.style.transform=directionalProfileIcons.has(icon.textContent)?`scaleX(${floatVx<0?-1:1})`:'';
+    const icon=$('#floatingProfileIcon');if(icon&&directionalProfileIcons.has(icon.textContent)){const leftward=floatVx<0,reverse=reverseFacingProfileIcons.has(icon.textContent);icon.style.transform=`scaleX(${leftward!==reverse?-1:1})`}else if(icon)icon.style.transform='';
     floatFrame=requestAnimationFrame(animateFloatingActions);
   }
   function floatBottomGap(){const nav=$('#mobileSectionNav');return nav&&window.innerWidth<=900&&getComputedStyle(nav).display!=='none'?nav.offsetHeight+16:8}
