@@ -113,10 +113,10 @@
   async function loadTasks(){const {data,error}=await db.from('tasks').select('*').eq('user_id',selectedProfileId).order('task_date').order('task_time');if(error){showToast('Could not load tasks. Check your connection.');console.error(error);return}tasks=data||[];render()}
   function greetingForNow(){
     const hour=new Date().getHours();
-    if(hour>=5&&hour<12)return {label:'morning',emoji:'☀️'};
-    if(hour>=12&&hour<17)return {label:'afternoon',emoji:'🌤️'};
-    if(hour>=17&&hour<21)return {label:'evening',emoji:'🌆'};
-    return {label:'night',emoji:'🌙'};
+    if(hour>=5&&hour<12)return {label:'Morning',emoji:'☀️'};
+    if(hour>=12&&hour<17)return {label:'Afternoon',emoji:'🌤️'};
+    if(hour>=17&&hour<21)return {label:'Evening',emoji:'🌆'};
+    return {label:'Night',emoji:'🌙'};
   }
   function render(){
     if(!currentProfile)return;
