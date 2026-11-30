@@ -599,4 +599,31 @@ body{background:#fff}
 :root[data-theme="dark"] #taskModal .date-time-trigger:hover{background:#000!important;border-color:#292929;color:#f4f4f4}
 @media(max-width:420px){.date-time-controls{grid-template-columns:minmax(0,.92fr) minmax(0,1fr) minmax(0,1.22fr);gap:5px}.date-time-trigger{gap:4px;padding:0 5px;font-size:16px}.date-time-controls .repeat-row .text-input{padding:0 5px;font-size:16px}}
 @media(max-width:360px){.date-time-controls{grid-template-columns:42px 42px minmax(0,1fr);gap:7px}.date-time-control .date-time-trigger{width:42px;justify-content:center;padding:0}.date-time-control .date-time-trigger span{display:none}}
+.mode-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mode-options .mode-option{min-width:0;justify-content:center;padding:9px 6px}
+.mode-note{margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.auto-preview{background:#eee;color:#555}
+:root:not([data-theme="dark"]){--wash:#fff;--white:#fff;--line:#e8e8e8;--ink:#171717;--muted:#777}
+:root:not([data-theme="dark"]) body{background:#fff}
+:root[data-theme="dark"]{--wash:#000;--white:#000;--line:#282828;--ink:#f4f4f4;--muted:#a1a1a1;--surface:#000;--shadow:0 18px 60px #000;--accent-soft:#141414;--accent-line:#303030}
+:root[data-theme="dark"][data-scheme]{--accent-soft:#141414;--accent-line:#303030}
+:root[data-theme="dark"] body,:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .topbar,:root[data-theme="dark"] .main-content,:root[data-theme="dark"] .modal,:root[data-theme="dark"] .auth-card,:root[data-theme="dark"] .app-menu,:root[data-theme="dark"] .mobile-nav,:root[data-theme="dark"] .task-row,:root[data-theme="dark"] .empty-state,:root[data-theme="dark"] .progress-card,:root[data-theme="dark"] .progress-track,:root[data-theme="dark"] .scheme-option,:root[data-theme="dark"] .mode-option{background-color:#000!important}
+:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .topbar,:root[data-theme="dark"] .modal,:root[data-theme="dark"] .auth-card,:root[data-theme="dark"] .app-menu,:root[data-theme="dark"] .mobile-nav,:root[data-theme="dark"] .task-row,:root[data-theme="dark"] .scheme-option,:root[data-theme="dark"] .mode-option,:root[data-theme="dark"] .progress-track,:root[data-theme="dark"] .appearance-section,:root[data-theme="dark"] .user-row,:root[data-theme="dark"] .user-list{border-color:#282828!important}
+:root[data-theme="dark"] .text-input,:root[data-theme="dark"] .user-picker,:root[data-theme="dark"] .header-button,:root[data-theme="dark"] .cancel-btn,:root[data-theme="dark"] .category-emoji,:root[data-theme="dark"] .important-toggle,:root[data-theme="dark"] .date-time-trigger,:root[data-theme="dark"] .scheme-option,:root[data-theme="dark"] .mode-option{background:#000!important;border-color:#303030!important;color:#f2f2f2}
+:root[data-theme="dark"] .nav-item,:root[data-theme="dark"] .mobile-nav-item,:root[data-theme="dark"] .sidebar-bottom p,:root[data-theme="dark"] .task-time,:root[data-theme="dark"] .task-category-label,:root[data-theme="dark"] .task-row.is-done .task-name,:root[data-theme="dark"] .mode-note,:root[data-theme="dark"] .appearance-label,:root[data-theme="dark"] .modal-subtitle,:root[data-theme="dark"] .permission-note,:root[data-theme="dark"] .reminder-toggle div>span,:root[data-theme="dark"] .auth-copy,:root[data-theme="dark"] .auth-footnote{color:#a1a1a1!important}
+:root[data-theme="dark"] .welcome-row h1,:root[data-theme="dark"] .section-heading h2,:root[data-theme="dark"] .modal h2,:root[data-theme="dark"] .field-label,:root[data-theme="dark"] .reminder-toggle strong,:root[data-theme="dark"] .user-row-name,:root[data-theme="dark"] .modal-eyebrow,:root[data-theme="dark"] .task-name{color:#f2f2f2}
+:root[data-theme="dark"] .nav-item.active,:root[data-theme="dark"] .mobile-nav-item.active,:root[data-theme="dark"] .task-badge.today{background:#101010!important}
+:root[data-theme="dark"] .task-badge,:root[data-theme="dark"] .user-avatar,:root[data-theme="dark"] .empty-illustration,:root[data-theme="dark"] .mode-preview,:root[data-theme="dark"] .auth-tabs,:root[data-theme="dark"] .parsed-preview{background:#111!important;color:#bdbdbd;border-color:#282828}
+:root[data-theme="dark"] .text-input::placeholder{color:#777}
+:root[data-theme="dark"] .switch .slider{background:#444}
+:root[data-theme="dark"] .switch input:checked+.slider{background:var(--accent)}
+:root[data-theme="dark"] .task-check[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+:root[data-theme="dark"] .search-panel,:root[data-theme="dark"] .category-filter-panel,:root[data-theme="dark"] .category-filter-panel select,:root[data-theme="dark"] .auth-tabs{background:#000!important;border-color:#282828;color:#f2f2f2}
+:root[data-theme="dark"] .task-badge,:root[data-theme="dark"] .task-badge.today,:root[data-theme="dark"] .mode-preview:not(.dark-preview),:root[data-theme="dark"] .empty-illustration{background:#111!important;color:#bbb!important;border-color:#282828}
+:root[data-theme="dark"] .nav-item.nav-completed.active,:root[data-theme="dark"] .mobile-nav-item.nav-completed.active,:root[data-theme="dark"] .nav-item.nav-general.active,:root[data-theme="dark"] .mobile-nav-item.nav-general.active,:root[data-theme="dark"] .nav-item.nav-important.active,:root[data-theme="dark"] .mobile-nav-item.nav-important.active{background:#101010!important}
+:root[data-theme="dark"] .category-filter-panel select:focus{border-color:#666;box-shadow:0 0 0 2px #ffffff10}
+:root[data-theme="dark"] .switch input:checked+.slider{background:var(--accent)!important}
+:root[data-theme="dark"] .today-date,:root[data-theme="dark"] .side-label,:root[data-theme="dark"] .sidebar-bottom>span,:root[data-theme="dark"] .nav-count,:root[data-theme="dark"] .nav-icon,:root[data-theme="dark"] .quote-mark,:root[data-theme="dark"] .avatar{color:#888!important}
+:root[data-theme="dark"] .avatar,:root[data-theme="dark"] .user-avatar{background:#000!important;border-color:#303030!important}
+:root[data-theme="dark"] .nav-item.active .nav-icon,:root[data-theme="dark"] .nav-item.active .nav-count,:root[data-theme="dark"] .mobile-nav-item.active .nav-count{color:var(--accent)!important}
 
