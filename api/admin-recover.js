@@ -56,7 +56,6 @@ module.exports = async function adminRecover(req, res) {
   const root = supabaseUrl.replace(/\/+$/, '');
   const headers = {
     apikey: supabaseSecret,
-    Authorization: 'Bearer ' + supabaseSecret,
     'Content-Type': 'application/json',
   };
 
