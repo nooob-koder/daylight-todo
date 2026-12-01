@@ -1,5 +1,5 @@
-const CACHE_NAME='sunshine-shell-v12';
-const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/notification-badge.svg','/api/config'];
+const CACHE_NAME='sunshine-shell-v13';
+const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 self.addEventListener('install',event=>{
@@ -34,8 +34,8 @@ self.addEventListener('push',event=>{
     const title=typeof payload.title==='string'&&payload.title.trim()?payload.title:'Sunshine';
     const options={
       body:typeof payload.body==='string'?payload.body:'',
-      icon:'/icons/sunshine.svg',
-      badge:'/icons/notification-badge.svg',
+      icon:'/icons/sunshine-app-192.png',
+      badge:'/icons/sunshine-mask.png',
       tag:typeof payload.tag==='string'?payload.tag:undefined,
       renotify:false,
       data:{url:typeof payload.url==='string'?payload.url:'/'}

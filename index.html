@@ -20,7 +20,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Sunshine" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="/icons/sunshine.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/sunshine-app-192.png" />
+  <link rel="apple-touch-icon" href="/icons/sunshine-app-512.png" />
   <title>Sunshine — your day, in focus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +31,7 @@
 <body>
   <section class="auth-screen" id="authGate">
     <div class="auth-card">
-      <a class="brand auth-brand" href="#"><img class="sunshine-mark" src="/icons/sunshine.svg" alt="" aria-hidden="true" /><span>Sunshine</span></a>
+      <a class="brand auth-brand" href="#"><span class="sunshine-mark" aria-hidden="true"></span><span>Sunshine</span></a>
       <div class="auth-eyebrow">YOUR DAY, IN FOCUS</div>
       <h1 id="authHeading">Welcome back</h1>
       <p class="auth-copy" id="authCopy">Sign in to open your personal task list.</p>
@@ -53,7 +54,7 @@
   <div class="app-shell" id="appShell" hidden>
     <div class="offline-status" id="offlineStatus" role="status" aria-live="polite" hidden></div>
     <aside class="sidebar">
-      <div class="sidebar-brand-row"><a class="brand" href="#today" aria-label="Sunshine home"><img class="sunshine-mark" src="/icons/sunshine.svg" alt="" aria-hidden="true" /><span>Sunshine</span></a><div class="today-date" id="topDate"></div><div class="sidebar-utilities"><button class="menu-toggle search-toggle" id="searchToggle" type="button" aria-label="Search tasks" aria-expanded="false" aria-controls="searchPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="appMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div><div class="search-panel" id="searchPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="taskSearch" type="search" placeholder="Search tasks and categories" aria-label="Search tasks and categories"><button id="clearSearch" type="button" aria-label="Clear search">×</button></div><div class="app-menu" id="appMenu" hidden><label class="user-picker-label" for="userPicker">YOUR PROFILE</label><select id="userPicker" class="user-picker" aria-label="Choose a profile"></select><button class="menu-item" id="manageUsers" type="button">Manage profiles</button><button class="menu-item" id="openAppearance" type="button">Settings &amp; appearance</button><button class="menu-item signout-menu-item" id="signOut" type="button">Sign out</button></div></div>
+      <div class="sidebar-brand-row"><a class="brand" href="#today" aria-label="Sunshine home"><span class="sunshine-mark" aria-hidden="true"></span><span>Sunshine</span></a><div class="today-date" id="topDate"></div><div class="sidebar-utilities"><button class="menu-toggle search-toggle" id="searchToggle" type="button" aria-label="Search tasks" aria-expanded="false" aria-controls="searchPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="appMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div><div class="search-panel" id="searchPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="taskSearch" type="search" placeholder="Search tasks and categories" aria-label="Search tasks and categories"><button id="clearSearch" type="button" aria-label="Clear search">×</button></div><div class="app-menu" id="appMenu" hidden><label class="user-picker-label" for="userPicker">YOUR PROFILE</label><select id="userPicker" class="user-picker" aria-label="Choose a profile"></select><button class="menu-item" id="manageUsers" type="button">Manage profiles</button><button class="menu-item" id="openAppearance" type="button">Settings &amp; appearance</button><button class="menu-item signout-menu-item" id="signOut" type="button">Sign out</button></div></div>
       <div class="side-label">WORKSPACE</div>
       <nav class="nav-list" aria-label="Task sections">
         <button class="nav-item active nav-important" data-view="important"><span class="nav-color-bar"></span><span>Important</span><span class="nav-count" id="importantCount">0</span></button>

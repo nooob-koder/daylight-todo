@@ -655,3 +655,6 @@ body{background:#fff}
 
 .offline-status{position:fixed;z-index:20;top:12px;left:50%;transform:translateX(-50%);max-width:min(92vw,520px);padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-size:.84rem;box-shadow:0 8px 28px #0002;text-align:center}.offline-status[hidden]{display:none}.display-name-row{display:flex;align-items:center;gap:10px}.display-name-row .text-input{flex:1;min-width:0}.display-name-row .text-button{white-space:nowrap}.user-row-name small{display:block;color:var(--muted);font-size:.78em;margin-top:3px}@media(max-width:600px){.offline-status{top:8px;font-size:.76rem;padding:8px 12px}.display-name-row{align-items:stretch;flex-direction:column}}
 
+
+/* Recolor the supplied Sunshine mark with the active accent. */
+.sunshine-mark{width:30px;height:30px;flex:none;display:block;background:var(--accent);-webkit-mask:url('/icons/sunshine-mask.png') center/125% 125% no-repeat;mask:url('/icons/sunshine-mask.png') center/125% 125% no-repeat}
