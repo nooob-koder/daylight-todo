@@ -1,29 +1,34 @@
-self.addEventListener('push', event => {
-  let payload = {};
-  try { payload = event.data ? event.data.json() : {}; } catch {}
-  const scopeUrl = self.registration.scope;
-  const destination = new URL(payload.url || './', scopeUrl).href;
-  event.waitUntil(self.registration.showNotification(payload.title || 'Daylight reminder', {
-    body: payload.body || 'You have a task due.',
-    tag: payload.tag || undefined,
-    icon: '/icons/daylight.svg',
-    badge: '/icons/daylight.svg',
-    data: { url: destination },
-    renotify: false
-  }));
-});
+const CACHE_NAME='sunshine-shell-v3';
+const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/api/config'];
+const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
-self.addEventListener('notificationclick', event => {
-  event.notification.close();
-  event.waitUntil((async () => {
-    const target = event.notification.data?.url || self.registration.scope;
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if ('focus' in client) {
-        if ('navigate' in client && client.url !== target) await client.navigate(target);
-        return client.focus();
-      }
-    }
-    if (self.clients.openWindow) return self.clients.openWindow(target);
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE_NAME);
+    await Promise.allSettled(APP_FILES.map(async path=>{const response=await fetch(path,{cache:'reload'});if(response.ok)await cache.put(path,response)}));
+    try{const response=await fetch(SDK_URL,{mode:'cors',cache:'reload'});if(response.ok)await cache.put(SDK_URL,response)}catch(error){console.warn('Could not cache the online database library.',error)}
+    await self.skipWaiting();
   })());
 });
+
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('sunshine-shell-')&&key!==CACHE_NAME)await caches.delete(key);await self.clients.claim()})()));
+
+self.addEventListener('fetch',event=>{
+  const request=event.request;if(request.method!=='GET')return;
+  const url=new URL(request.url);
+  if(url.origin===self.location.origin&&url.pathname==='/api/config'){
+    event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);try{const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response}catch{return await cache.match(request)||Response.error()}})());return;
+  }
+  if(url.origin===self.location.origin&&request.mode==='navigate'){
+    event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);try{const response=await fetch(request);if(response.ok)await cache.put('/index.html',response.clone());return response}catch{return await cache.match(request)||await cache.match('/index.html')||Response.error()}})());return;
+  }
+  if((url.origin===self.location.origin&&['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg'].includes(url.pathname))||url.href===SDK_URL){
+    event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);const cached=await cache.match(request)||await cache.match(url.href);if(cached)return cached;try{const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response}catch{return Response.error()}})());
+  }
+});
+
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const client of windows)if('focus'in client)return client.focus();if(self.clients.openWindow)return self.clients.openWindow('./')})());
+});
+

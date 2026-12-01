@@ -2,10 +2,17 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text not null check (username ~ '^[A-Za-z0-9_]{3,24}$'),
+  display_name text not null default '',
   icon text not null default '🦋',
   role text not null default 'user' check (role in ('user', 'admin')),
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists display_name text not null default '';
+update public.profiles set display_name = username where btrim(display_name) = '';
+alter table public.profiles drop constraint if exists profiles_display_name_length_check;
+alter table public.profiles add constraint profiles_display_name_length_check
+  check (char_length(btrim(display_name)) between 1 and 40);
 
 create unique index if not exists profiles_username_lower_unique
   on public.profiles (lower(username));
@@ -115,3 +122,4 @@ $$;
 
 revoke all on function public.admin_delete_profile(uuid) from public, anon;
 grant execute on function public.admin_delete_profile(uuid) to authenticated;
+

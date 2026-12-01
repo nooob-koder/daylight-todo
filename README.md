@@ -35,3 +35,12 @@ After deployment, open the Vercel URL and sign in as `Admin`. Change the initial
 - There is no email-based PIN recovery because users do not provide real email addresses. A Supabase project owner can reset an account from the Dashboard.
 - Browser reminders require notification permission and the page to be running or resumed. This app does not use a push-notification server to schedule reminders while the browser is fully closed.
 - Supabase's free project may pause after inactivity; check its current plan details when creating the project.
+
+## Offline use
+
+Open Sunshine online once in the browser and sign in. The app shell and your profile/task data are then saved on that device. The next time you open it without a connection, you can view the saved tasks and add, edit, complete, and delete tasks. Changes are queued on that device and uploaded automatically after the connection returns; the app displays a status message while offline or while changes are waiting.
+
+Offline access requires a previously signed-in session on the same browser and device. First-time sign-in, creating profiles, and getting tasks from another device still require internet. Keep the browser storage intact until pending changes sync.
+
+Each profile can change its visible name in **Settings & appearance → Your display name**. The sign-in username does not change.
+
