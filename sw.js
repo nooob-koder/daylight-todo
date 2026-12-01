@@ -1,5 +1,5 @@
-const CACHE_NAME='sunshine-shell-v9';
-const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/api/config'];
+const CACHE_NAME='sunshine-shell-v10';
+const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/notification-badge.svg','/api/config'];
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 self.addEventListener('install',event=>{
@@ -22,7 +22,7 @@ self.addEventListener('fetch',event=>{
   if(url.origin===self.location.origin&&request.mode==='navigate'){
     event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);try{const response=await fetch(request);if(response.ok)await cache.put('/index.html',response.clone());return response}catch{return await cache.match(request)||await cache.match('/index.html')||Response.error()}})());return;
   }
-  if((url.origin===self.location.origin&&['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg'].includes(url.pathname))||url.href===SDK_URL){
+  if((url.origin===self.location.origin&&['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/notification-badge.svg'].includes(url.pathname))||url.href===SDK_URL){
     event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);const cached=await cache.match(request)||await cache.match(url.href);if(cached)return cached;try{const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response}catch{return Response.error()}})());
   }
 });
@@ -35,7 +35,7 @@ self.addEventListener('push',event=>{
     const options={
       body:typeof payload.body==='string'?payload.body:'You have a task coming up.',
       icon:'/icons/sunshine.svg',
-      badge:'/icons/sunshine.svg',
+      badge:'/icons/notification-badge.svg',
       tag:typeof payload.tag==='string'?payload.tag:undefined,
       renotify:false,
       data:{url:typeof payload.url==='string'?payload.url:'/'}
