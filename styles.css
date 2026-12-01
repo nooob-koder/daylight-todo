@@ -626,4 +626,30 @@ body{background:#fff}
 :root[data-theme="dark"] .today-date,:root[data-theme="dark"] .side-label,:root[data-theme="dark"] .sidebar-bottom>span,:root[data-theme="dark"] .nav-count,:root[data-theme="dark"] .nav-icon,:root[data-theme="dark"] .quote-mark,:root[data-theme="dark"] .avatar{color:#888!important}
 :root[data-theme="dark"] .avatar,:root[data-theme="dark"] .user-avatar{background:#000!important;border-color:#303030!important}
 :root[data-theme="dark"] .nav-item.active .nav-icon,:root[data-theme="dark"] .nav-item.active .nav-count,:root[data-theme="dark"] .mobile-nav-item.active .nav-count{color:var(--accent)!important}
+.task-voice-btn svg,:root[data-theme="dark"] .task-voice-btn svg{filter:none!important;animation:none}
+.task-voice-btn:hover svg,:root[data-theme="dark"] .task-voice-btn:hover svg{filter:none!important}
+.task-voice-btn,:root[data-theme="dark"] .task-voice-btn{animation:none!important;box-shadow:none!important}
+.task-voice-btn.listening svg,:root[data-theme="dark"] .task-voice-btn.listening svg{filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 68%,transparent))!important;animation:voice-icon-glow 1s ease-in-out infinite alternate}
+@keyframes voice-icon-glow{to{filter:drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 78%,transparent))}}
+.task-classification .important-toggle{height:42px;min-height:42px;font-size:13px;white-space:nowrap}
+.category-entry>.text-input{height:42px;font-size:13px}
+.date-time-controls{grid-template-columns:minmax(0,.92fr) minmax(0,1fr) minmax(0,1.22fr);gap:6px;width:100%;max-width:100%;min-width:0;align-items:end}
+.date-time-controls>*{min-width:0;max-width:100%}
+.date-time-trigger,:root[data-theme="dark"] .date-time-trigger{min-width:0;width:100%;height:42px;gap:4px;padding:0 5px;font-size:13px;overflow:hidden}
+.date-time-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.date-time-controls .repeat-row{min-width:0;width:100%;max-width:100%}
+.date-time-controls .repeat-row .text-input{width:100%;min-width:0;height:42px;padding:0 6px;font-size:13px;text-overflow:ellipsis}
+.date-time-picker:not([hidden]){max-width:calc(100vw - 48px)}
+@media(max-width:420px){.date-time-controls{grid-template-columns:minmax(0,.92fr) minmax(0,1fr) minmax(0,1.22fr);gap:5px}.date-time-trigger{font-size:13px;padding:0 4px}.date-time-controls .repeat-row .text-input{font-size:13px;padding:0 5px}}
+.modal-backdrop{opacity:1;transition:opacity .18s ease}
+.modal-backdrop.is-closing{opacity:0;pointer-events:none}
+.modal-backdrop.is-closing .modal{animation:daylightModalOut .18s cubic-bezier(.4,0,1,1) both!important}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal{animation:daylightModalIn .24s cubic-bezier(.2,.75,.25,1) both}
+@keyframes daylightModalOut{to{opacity:0;transform:translateY(9px) scale(.985)}}
+#taskList{transition:opacity .13s ease,transform .13s ease}
+#taskList.tab-leaving{opacity:0;transform:translateY(5px)}
+#taskList.tab-entering{animation:daylightTabIn .23s cubic-bezier(.2,.75,.25,1) both}
+@keyframes daylightTabIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:360px){.date-time-control .date-time-trigger{flex-direction:column;justify-content:center;gap:1px;height:42px}.date-time-control .date-time-trigger svg{width:13px;height:13px}.date-time-control .date-time-trigger span{display:block!important;width:100%;font-size:8px;line-height:1;text-align:center}}
+@media(prefers-reduced-motion:reduce){.modal-backdrop,#taskList,.task-voice-btn svg{transition:none!important;animation:none!important}.modal-backdrop.is-closing{opacity:0}.modal-backdrop.is-closing .modal{animation:none!important}}
 
