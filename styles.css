@@ -525,7 +525,7 @@ button{transition:color .16s ease,background-color .16s ease,border-color .16s e
 .emoji-choice:active{transform:scale(.92)}
 @media(max-width:520px){.profile-icon-choices{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:42px;gap:6px}.profile-icon-choice{height:42px;font-size:23px}#profileIconSettings{max-height:252px}}
 @media(prefers-reduced-motion:reduce){.profile-icon-choice,.emoji-choice,#floatingProfileIcon,.greeting-accent{transition:none!important}.profile-icon-choice:hover,.emoji-choice:hover{transform:none}}
-.sunshine-mark{width:30px;height:30px;flex:none;overflow:visible}.sunshine-mark .sunshine-tile{fill:#fbf3e9}.sunshine-mark .sunshine-rays{fill:none;stroke:#f2ad36;stroke-width:2.1;stroke-linecap:round}.sunshine-mark .sunshine-face{fill:#f5b63f}.sunshine-mark .sunshine-check{fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.sunshine-mark .sunshine-hill{fill:#fff0d8}.brand{display:flex;align-items:center;gap:8px}.brand-mark{display:none}.brand>span:last-child{color:var(--accent)}
+.sunshine-mark{width:30px;height:30px;flex:none;display:block;object-fit:cover;border-radius:7px}.brand{display:flex;align-items:center;gap:8px}.brand-mark{display:none}.brand>span:last-child{color:var(--accent)}
 .profile-icon-choice:nth-child(21){grid-column:auto}
 .toast{background:var(--accent-dark);color:#fff;box-shadow:0 7px 24px color-mix(in srgb,var(--accent) 24%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);transition:opacity .18s,transform .18s,background-color .2s,border-color .2s}
 :root[data-theme="dark"][data-scheme="white"] .toast{background:#fff;color:#090909;border-color:#fff}
