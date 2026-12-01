@@ -14,5 +14,22 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add a task",
+      "short_name": "New task",
+      "description": "Open Sunshine and create a task",
+      "url": "/?action=new-task",
+      "icons": [
+        {
+          "src": "/icons/add-task.svg",
+          "sizes": "any",
+          "type": "image/svg+xml",
+          "purpose": "any"
+        }
+      ]
+    }
   ]
 }
+
