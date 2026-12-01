@@ -1,4 +1,4 @@
-const CACHE_NAME='sunshine-shell-v10';
+const CACHE_NAME='sunshine-shell-v11';
 const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/notification-badge.svg','/api/config'];
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
@@ -31,9 +31,9 @@ self.addEventListener('push',event=>{
   event.waitUntil((async()=>{
     let payload={};
     try{payload=event.data?event.data.json():{}}catch{payload={body:event.data?.text()||''}}
-    const title=typeof payload.title==='string'&&payload.title.trim()?payload.title:'Sunshine reminder';
+    const title=typeof payload.title==='string'&&payload.title.trim()?payload.title:'Sunshine';
     const options={
-      body:typeof payload.body==='string'?payload.body:'You have a task coming up.',
+      body:typeof payload.body==='string'?payload.body:'',
       icon:'/icons/sunshine.svg',
       badge:'/icons/notification-badge.svg',
       tag:typeof payload.tag==='string'?payload.tag:undefined,
