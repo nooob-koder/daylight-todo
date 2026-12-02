@@ -234,7 +234,7 @@ function renderProfileControls(){const isAdmin=currentProfile.role==='admin';$('
     $('#calendarToggle').hidden=view==='completed'||isSearching;$('#calendarToggle').classList.toggle('active',showAllActiveTasks);$('#calendarToggle').setAttribute('aria-pressed',String(showAllActiveTasks));$('#calendarToggle').setAttribute('aria-label',showAllActiveTasks?'Show this tab only':'Show all active tasks');
     if(!isSearching&&view!=='completed'){
       const groups=[['past','Past',list.filter(task=>task.task_date<todayKey)],['today','Today',list.filter(task=>task.task_date===todayKey)],['future','Future',list.filter(task=>task.task_date>todayKey)]];
-      $('#taskList').innerHTML=groups.map(([key,label,rows])=>`<section class="task-date-group task-date-${key}" aria-label="${label} tasks"><h3><span>${label}</span><span>${rows.length}</span></h3><div class="task-date-group-list">${rows.map(taskRowMarkup).join('')}</div></section>`).join('');
+      $('#taskList').innerHTML=groups.filter(([, ,rows])=>rows.length>0).map(([key,label,rows])=>`<section class="task-date-group task-date-${key}" aria-label="${label} tasks"><h3><span>${label}</span><span>${rows.length}</span></h3><div class="task-date-group-list">${rows.map(taskRowMarkup).join('')}</div></section>`).join('');
     }else $('#taskList').innerHTML=list.map(taskRowMarkup).join('');
     $('#emptyState').hidden=list.length>0;$('#emptyTitle').textContent=isSearching||categoryFilter?'No matching tasks':emptyTitle;$('#emptyText').textContent=isSearching||categoryFilter?'Try another search or category.':emptyText;
     const todaysAll=tasks.filter(t=>t.task_date===todayKey),doneToday=todaysAll.filter(t=>t.done).length;
