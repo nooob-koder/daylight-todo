@@ -35,6 +35,20 @@
           "purpose": "any"
         }
       ]
+    },
+    {
+      "name": "Add a task by voice",
+      "short_name": "Add by voice",
+      "description": "Speak a task with its date, time, and reminder",
+      "url": "/?action=new-task-voice",
+      "icons": [
+        {
+          "src": "/icons/add-voice.svg",
+          "sizes": "any",
+          "type": "image/svg+xml",
+          "purpose": "any"
+        }
+      ]
     }
   ]
 }

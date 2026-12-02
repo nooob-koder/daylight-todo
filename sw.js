@@ -1,5 +1,5 @@
-const CACHE_NAME='sunshine-shell-v14';
-const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
+const CACHE_NAME='sunshine-shell-v15';
+const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/add-voice.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 self.addEventListener('install',event=>{
@@ -22,7 +22,7 @@ self.addEventListener('fetch',event=>{
   if(url.origin===self.location.origin&&request.mode==='navigate'){
     event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);try{const response=await fetch(request);if(response.ok)await cache.put('/index.html',response.clone());return response}catch{return await cache.match(request)||await cache.match('/index.html')||Response.error()}})());return;
   }
-  if((url.origin===self.location.origin&&['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/notification-badge.svg'].includes(url.pathname))||url.href===SDK_URL){
+  if((url.origin===self.location.origin&&['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/add-voice.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png'].includes(url.pathname))||url.href===SDK_URL){
     event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);const cached=await cache.match(request)||await cache.match(url.href);if(cached)return cached;try{const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response}catch{return Response.error()}})());
   }
 });
@@ -36,9 +36,10 @@ self.addEventListener('push',event=>{
       body:typeof payload.body==='string'?payload.body:'',
       icon:'/icons/sunshine-app-192.png',
       badge:'/icons/sunshine-mask.png',
+      actions:[{action:'snooze',title:'Snooze'},{action:'complete',title:'Mark complete'}],
       tag:typeof payload.tag==='string'?payload.tag:undefined,
       renotify:false,
-      data:{url:typeof payload.url==='string'?payload.url:'/'}
+      data:{url:typeof payload.url==='string'?payload.url:'/',taskId:payload.taskId||payload.task_id||null,userId:payload.userId||payload.user_id||null}
     };
     await self.registration.showNotification(title,options);
   })());
@@ -47,7 +48,10 @@ self.addEventListener('push',event=>{
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
   event.waitUntil((async()=>{
-    const target=new URL(event.notification.data?.url||'/',self.location.origin).href;
+    const data=event.notification.data||{};const targetUrl=new URL(data.url||'/',self.location.origin);
+    if(data.taskId&&event.action==='complete'){targetUrl.searchParams.set('notificationAction','complete');targetUrl.searchParams.set('taskId',data.taskId);if(data.userId)targetUrl.searchParams.set('userId',data.userId)}
+    if(data.taskId&&event.action==='snooze'){targetUrl.searchParams.set('notificationAction','snooze');targetUrl.searchParams.set('taskId',data.taskId);if(data.userId)targetUrl.searchParams.set('userId',data.userId)}
+    const target=targetUrl.href;
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     for(const client of windows){
       if('navigate'in client&&client.url!==target)await client.navigate(target);

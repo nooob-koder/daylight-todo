@@ -56,15 +56,14 @@ Deno.serve(async (request: Request) => {
     const now = new Date();
     const cutoff = new Date(now.getTime() - 5 * 60_000);
     const params = new URLSearchParams({
-      select: "id,user_id,title,scheduled_at",
+      select: "id,user_id,title,scheduled_at,reminder_snoozed_until",
       reminder: "eq.true",
       done: "eq.false",
       reminder_sent_at: "is.null",
+      or: `(and(reminder_snoozed_until.is.null,scheduled_at.gte.${cutoff.toISOString()},scheduled_at.lte.${now.toISOString()}),and(reminder_snoozed_until.gte.${cutoff.toISOString()},reminder_snoozed_until.lte.${now.toISOString()}))`,
     });
-    params.append("scheduled_at", `gte.${cutoff.toISOString()}`);
-    params.append("scheduled_at", `lte.${now.toISOString()}`);
     const dueTasks = await rest(`tasks?${params.toString()}`) as Array<{
-      id: string; user_id: string; title: string; scheduled_at: string;
+      id: string; user_id: string; title: string; scheduled_at: string; reminder_snoozed_until: string | null;
     }>;
 
     let sent = 0;
@@ -85,10 +84,12 @@ Deno.serve(async (request: Request) => {
           await webpush.sendNotification(
             item.subscription,
             JSON.stringify({
-              title: "Daylight reminder",
-              body: task.title,
-              tag: `daylight-${task.id}`,
+              title: task.title,
+              body: "",
+              tag: `sunshine-${task.id}`,
               url: "/",
+              taskId: task.id,
+              userId: task.user_id,
             }),
             { TTL: 3600, urgency: "high" },
           );
@@ -114,7 +115,7 @@ Deno.serve(async (request: Request) => {
         await rest(`tasks?${taskParams.toString()}`, {
           method: "PATCH",
           headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ reminder_sent_at: new Date().toISOString() }),
+          body: JSON.stringify({ reminder_sent_at: new Date().toISOString(), reminder_snoozed_until: null }),
         });
       }
     }
