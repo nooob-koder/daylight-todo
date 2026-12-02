@@ -1,4 +1,4 @@
-const CACHE_NAME='sunshine-shell-v19';
+const CACHE_NAME='sunshine-shell-v20';
 const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/add-voice.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 

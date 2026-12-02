@@ -682,3 +682,17 @@ body{background:#fff}
 /* Keep the list and category filter controls together in one row. */
 .category-filter-control{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px}
 .category-filter-control>button{flex:0 0 auto}
+
+/* Expandable Past, Today, and Future task groups. */
+.task-date-group h3{padding:0}
+.task-date-toggle{width:100%;display:flex;align-items:center;gap:8px;padding:0 3px;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;text-transform:inherit;cursor:pointer}
+.task-date-toggle span:first-child{color:var(--muted)}
+.task-date-toggle span:nth-child(2){margin-left:auto;color:var(--muted);font-size:10px;letter-spacing:0}
+.task-date-toggle svg{width:14px;height:14px;flex:0 0 auto;color:var(--muted);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .28s cubic-bezier(.2,.75,.25,1),color .2s}
+.task-date-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.task-date-toggle:hover svg,.task-date-toggle:focus-visible svg{color:var(--accent)}
+.task-date-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:5px}
+.task-date-group-list{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .32s cubic-bezier(.2,.75,.25,1),opacity .2s ease}
+.task-date-group-list.is-collapsed{grid-template-rows:0fr;opacity:0}
+.task-date-group-content{min-height:0;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.task-date-toggle svg,.task-date-group-list{transition:none!important}}
