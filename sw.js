@@ -1,4 +1,4 @@
-const CACHE_NAME='sunshine-shell-v17';
+const CACHE_NAME='sunshine-shell-v18';
 const APP_FILES=['/','/index.html','/styles.css','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/add-voice.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
@@ -51,7 +51,11 @@ self.addEventListener('notificationclick',event=>{
     const data=event.notification.data||{},targetUrl=new URL(data.url||'/',self.location.origin);
     if(data.taskId&&event.action==='complete'){targetUrl.searchParams.set('notificationAction','complete');targetUrl.searchParams.set('taskId',data.taskId);if(data.userId)targetUrl.searchParams.set('userId',data.userId)}
     if(data.taskId&&event.action==='snooze'){targetUrl.searchParams.set('notificationAction','snooze');targetUrl.searchParams.set('taskId',data.taskId);if(data.userId)targetUrl.searchParams.set('userId',data.userId)}
-    const target=targetUrl.href,windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const target=targetUrl.href;
+    if(data.taskId&&['snooze','complete'].includes(event.action)){
+      try{const opened=await self.clients.openWindow(target);if(opened){await opened.focus();return}}catch(error){console.warn('Could not launch Sunshine directly from the reminder action.',error)}
+    }
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     const appClient=windows.find(client=>{try{return new URL(client.url).origin===self.location.origin}catch{return false}});
     if(appClient){try{const focused=appClient.url===target?appClient:await appClient.navigate(target);if(focused){await focused.focus();return}}catch(error){console.warn('Could not navigate the open Sunshine window; opening a new one.',error)}try{await appClient.focus()}catch{}}
     const opened=await self.clients.openWindow(target);if(opened)await opened.focus();
