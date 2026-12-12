@@ -784,7 +784,7 @@ button:active{transition-duration:var(--motion-press)}
 .drawer-scrim{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);opacity:0;transition:opacity 240ms cubic-bezier(.2,.75,.25,1);touch-action:manipulation}
 .drawer-scrim[hidden],.app-drawer[hidden]{display:none!important}
 .drawer-scrim.is-open{opacity:1}
-.app-drawer{position:fixed;inset:0 0 0 auto;z-index:81;width:min(360px,calc(100vw - 28px));height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--surface,#fff);color:var(--ink);border-left:1px solid var(--accent-line);border-radius:18px 0 0 18px;box-shadow:-20px 0 60px rgba(0,0,0,.16);transform:translateX(102%);transition:transform 280ms cubic-bezier(.2,.8,.2,1);will-change:transform;overscroll-behavior:contain}
+.app-drawer{position:fixed;inset:0 0 0 auto;z-index:81;width:min(360px,calc(100vw - 28px));height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:18px 0 0 18px;box-shadow:-20px 0 60px rgba(0,0,0,.16);transform:translateX(102%);transition:transform 280ms cubic-bezier(.2,.8,.2,1);will-change:transform;overscroll-behavior:contain}
 .app-drawer.is-open{transform:translateX(0)}
 .app-drawer.is-closing{transform:translateX(102%)}
 body.drawer-open{overflow:hidden}
@@ -851,3 +851,26 @@ body.drawer-open{overflow:hidden}
   .modal-backdrop:not([hidden]).is-closing{animation:sunshineBackdropDismiss 100ms linear both!important}
   .modal-backdrop.is-closing .modal{animation:sunshineDialogDismiss 100ms ease-out both!important}
 }
+
+
+/* Readability baseline: keep Sunshine's layout while making useful details easier to scan. */
+:root:not([data-theme="dark"]){--muted:#626a65;--accent-readable:var(--accent-dark)}
+:root[data-theme="dark"]{--muted:#a1a1a1;--accent-readable:color-mix(in srgb,var(--accent) 58%,#fff)}
+:root[data-theme="dark"][data-scheme="white"]{--accent-readable:#fff}
+
+:where(.side-label,.sidebar-bottom>span,.eyebrow,.modal-eyebrow,.progress-copy span,.progress-copy strong,.task-time,.task-badge,.field-label,.permission-note,.transcript-label,.parsed-preview span,.today-date,.section-heading span,.add-task-btn,.user-picker-label,.user-row-name span,.appearance-label,.scheme-option,.user-picker,.mobile-nav-item,.mobile-nav-item span:last-child,.auth-eyebrow,.auth-footnote,.task-category-label,.float-setting small,.swipe-demo-label,.date-time-controls .repeat-row .field-label,.task-classification .field-label,.date-time-control>.field-label,.task-date-group h3,.task-date-group h3 span:last-child,.task-date-toggle span:nth-child(2),.drawer-profile-switcher .user-picker-label,.drawer-profile-title,.category-filter-panel label){font-size:11px!important}
+:where(.bottom-note,.mode-note,.drawer-action-copy small,.drawer-push-section p){font-size:12px!important}
+:root:not([data-theme="dark"]) :where(.subtitle,.auth-copy,.modal-subtitle,.empty-state p,.permission-note,.sidebar-bottom p,.section-heading span,.today-date,.side-label,.sidebar-bottom>span,.nav-count,.mobile-nav-item span:last-child,.task-time,.task-category-label,.task-badge,.bottom-note,.mode-note,.user-row-name span,.float-setting small,.swipe-demo-label,.transcript-label,.parsed-preview span,.drawer-action-copy small,.drawer-push-section p,.task-date-group h3,.task-date-toggle span:nth-child(2),.task-row.is-done .task-name){color:var(--muted)!important}
+:root[data-theme="dark"] :where(.subtitle,.auth-copy,.modal-subtitle,.empty-state p,.permission-note,.sidebar-bottom p,.section-heading span,.today-date,.side-label,.sidebar-bottom>span,.nav-count,.mobile-nav-item span:last-child,.task-time,.task-category-label,.task-badge,.bottom-note,.mode-note,.user-row-name span,.float-setting small,.swipe-demo-label,.transcript-label,.parsed-preview span,.drawer-action-copy small,.drawer-push-section p,.task-date-group h3,.task-date-toggle span:nth-child(2),.task-row.is-done .task-name){color:var(--muted)!important}
+:root:not([data-theme="dark"]) .nav-item:not(.active),:root:not([data-theme="dark"]) .mobile-nav-item:not(.active),:root:not([data-theme="dark"]) .auth-tab:not(.active){color:var(--muted)}
+:root:not([data-theme="dark"]) .text-input::placeholder{color:var(--muted);opacity:1}
+:root:not([data-theme="dark"]) .task-action{color:var(--muted)!important}
+:root:not([data-theme="dark"]) .task-check{border-color:#6f7972!important}
+.task-check[aria-pressed="true"]{background:#258452!important;border-color:#258452!important}
+:root:not([data-theme="dark"]) .task-badge.today{color:#42694f!important}
+:root:not([data-theme="dark"]) :where(.text-button,.mode-option.selected,.scheme-option.selected,.category-filter-panel label,.drawer-profile-title,.header-button,#authStatus:not(.error),.menu-toggle:hover,.menu-toggle[aria-expanded="true"],.task-voice-btn,.nav-item.active .nav-count,.mobile-nav-item.active span:last-child,.clear-completed-btn:hover){color:var(--accent-readable)!important}
+:root[data-theme="dark"] :where(.text-button,.mode-option.selected,.scheme-option.selected,.category-filter-panel label,.drawer-profile-title,.header-button,#authStatus:not(.error),.menu-toggle:hover,.menu-toggle[aria-expanded="true"],.nav-item.active,.mobile-nav-item.active,.auth-tab.active,.task-voice-btn,.nav-item.active .nav-count,.mobile-nav-item.active span:last-child,.clear-completed-btn,.clear-completed-btn:hover){color:var(--accent-readable)!important}
+:root[data-theme="dark"] .repeat-delete-actions .text-button{color:var(--accent-contrast,#fff)!important}
+:root:not([data-theme="dark"]) .delete-task-btn:hover{color:#a93842}
+@media(min-width:521px){.header-button{font-size:11px!important}}
+@media(max-width:360px){.date-time-control .date-time-trigger span{font-size:11px!important}}
