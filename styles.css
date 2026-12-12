@@ -719,3 +719,23 @@ button:active{transition-duration:var(--motion-press)}
  .task-date-group-list{transition:opacity 100ms ease!important}
  .task-date-toggle svg{transition:none!important}
 }
+
+/* More legible motion on the app's primary surfaces. */
+@keyframes daylightModalIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes daylightModalOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(8px) scale(.975)}}
+.modal-backdrop:not([hidden]){backdrop-filter:blur(5px)}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal{animation:daylightModalIn 260ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both}
+.modal-backdrop.is-closing .modal{animation:daylightModalOut 180ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both!important}
+.app-menu:not([hidden]),.category-filter-panel:not([hidden]){animation:daylightPopoverIn 190ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both}
+@keyframes daylightPopoverIn{from{opacity:0;transform:translateY(-7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+#taskList.tab-entering{animation:daylightTabIn 220ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both}
+@keyframes daylightTabIn{from{opacity:.5;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.toast{transition:opacity 200ms ease,transform 200ms ease,background-color 200ms ease,border-color 200ms ease}
+.toast:not(.show){transform:translateX(-50%) translateY(16px)}
+@media(prefers-reduced-motion:reduce){
+ .modal-backdrop:not([hidden]){backdrop-filter:none}
+ .modal-backdrop:not([hidden]):not(.is-closing) .modal{animation:daylightBackdropIn 120ms ease-out both}
+ .modal-backdrop.is-closing .modal{animation:daylightBackdropIn 120ms ease-out reverse both!important}
+ #taskList.tab-entering{animation:daylightBackdropIn 120ms ease-out both}
+ .app-menu:not([hidden]),.category-filter-panel:not([hidden]){animation:daylightBackdropIn 120ms ease-out both}
+}
