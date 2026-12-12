@@ -774,3 +774,5 @@ button:active{transition-duration:var(--motion-press)}
 /* Wider, viewport-safe profile menu and in-app snooze management. */
 .app-menu{width:min(320px,calc(100vw - 32px));min-width:min(280px,calc(100vw - 32px));max-width:calc(100vw - 24px);box-sizing:border-box}
 .snoozed-reminder-list{display:grid;gap:8px}.snoozed-reminder-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--accent-line)}.snoozed-reminder-item>div:first-child{display:grid;gap:4px;min-width:0}.snoozed-reminder-item strong{overflow-wrap:anywhere;font-size:14px;font-weight:550}.snoozed-reminder-item small{color:var(--muted);font-size:12px}.snoozed-reminder-actions{display:flex;align-items:center;gap:8px}.snoozed-reminder-actions .text-button{padding:7px 9px;font-size:12px;white-space:nowrap}@media(max-width:540px){.snoozed-reminder-item{grid-template-columns:1fr}.snoozed-reminder-actions{justify-content:flex-start}}
+
+@media(max-width:900px){.task-row{touch-action:pan-y}}
