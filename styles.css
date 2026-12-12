@@ -699,3 +699,23 @@ body{background:#fff}
 .startup-splash{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--wash);color:var(--accent);transition:opacity .2s ease}.startup-splash[hidden]{display:none}.startup-splash img{width:74px;height:74px;object-fit:contain}.startup-splash strong{font:700 23px/1 Manrope,sans-serif;color:var(--accent)}.splash-loader{width:34px;height:3px;border-radius:9px;background:var(--accent-soft);overflow:hidden}.splash-loader:after{content:"";display:block;width:40%;height:100%;background:var(--accent);animation:splash-progress 1s ease-in-out infinite alternate}@keyframes splash-progress{to{transform:translateX(150%)}}.startup-splash.splash-exit{opacity:0}@media(prefers-reduced-motion:reduce){.startup-splash,.splash-loader:after{transition:none;animation:none}}
 
 .repeat-delete-actions{display:grid;gap:10px;margin-top:22px}.repeat-delete-actions button{min-height:46px;border-radius:12px;font:600 14px 'DM Sans',sans-serif}.repeat-delete-actions .text-button{background:var(--accent);color:var(--accent-contrast,#fff);border:1px solid var(--accent)}
+
+/* Sunshine motion language: fast feedback, clear entrances, restrained movement. */
+:root{--motion-ease-out:cubic-bezier(.23,1,.32,1);--motion-ease-in-out:cubic-bezier(.77,0,.175,1);--motion-ease-drawer:cubic-bezier(.32,.72,0,1);--motion-press:120ms;--motion-popover:180ms;--motion-modal:240ms}
+.modal-backdrop:not([hidden]):not(.is-closing){animation:daylightBackdropIn var(--motion-popover) ease-out both}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal{animation:daylightModalIn var(--motion-modal) var(--motion-ease-out) both}
+.modal-backdrop.is-closing .modal{animation:daylightModalOut var(--motion-popover) var(--motion-ease-out) both!important}
+.app-menu:not([hidden]),.category-filter-panel:not([hidden]){animation-duration:var(--motion-popover);animation-timing-function:var(--motion-ease-out)}
+#taskList.tab-entering{animation-duration:var(--motion-modal);animation-timing-function:var(--motion-ease-out)}
+.task-date-toggle svg{transition:transform 220ms var(--motion-ease-out),color 140ms ease}
+.task-date-group-list{transition:grid-template-rows 260ms var(--motion-ease-out),opacity 180ms ease}
+button:active{transition-duration:var(--motion-press)}
+@media(hover:hover) and (pointer:fine){button:not(:disabled){transition-property:transform,background-color,border-color,color,box-shadow;transition-duration:var(--motion-press);transition-timing-function:var(--motion-ease-out)}}
+@keyframes sunshineModalFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .modal-backdrop:not([hidden]){animation:daylightBackdropIn 100ms ease-out both!important}
+ .modal-backdrop:not([hidden]) .modal{animation:sunshineModalFade 100ms ease-out both!important}
+ .modal-backdrop.is-closing .modal{animation:sunshineModalFade 100ms ease-out reverse both!important}
+ .task-date-group-list{transition:opacity 100ms ease!important}
+ .task-date-toggle svg{transition:none!important}
+}
