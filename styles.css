@@ -821,3 +821,9 @@ body.drawer-open{overflow:hidden}
 .drawer-signout{width:100%;min-height:46px;display:flex;align-items:center;gap:11px;padding:0 13px;border:1px solid var(--accent-line);border-radius:12px;background:transparent;color:var(--accent);font-size:13px;font-weight:650;text-align:left;touch-action:manipulation}
 .drawer-signout span{font-size:18px}
 @media(max-width:600px){.drawer-footer{padding-right:12px;padding-left:12px}}
+
+.drawer-profile-heading{min-width:0;flex:1;display:grid;gap:6px}
+.drawer-profile-title{color:var(--accent);font-size:9px;letter-spacing:1.25px;font-weight:750}
+.drawer-profile-identity{min-width:0;display:flex;align-items:center;gap:10px}
+.drawer-profile-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-soft);font-size:22px}
+.drawer-profile-identity strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:15px;font-weight:700}
