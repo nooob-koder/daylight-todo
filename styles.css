@@ -811,3 +811,13 @@ body.drawer-open{overflow:hidden}
 .drawer-scrim.is-closing{opacity:0}
 @media(max-width:600px){.app-drawer{width:min(360px,calc(100vw - 28px));height:100dvh;border-radius:18px 0 0 18px}.drawer-header{padding-right:15px;padding-left:15px}.drawer-menu-items{padding:12px}.preferences-modal{max-height:calc(100dvh - 32px)}}
 @media(prefers-reduced-motion:reduce){.drawer-scrim,.app-drawer,.drawer-action{transition:none!important}}
+
+.drawer-footer{margin-top:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--accent-line);display:grid;gap:13px;background:var(--surface,#fff)}
+.drawer-push-section{padding:12px;border:1px solid var(--accent-line);border-radius:14px;background:var(--accent-soft)}
+.drawer-push-heading{font-size:12px;font-weight:700;color:var(--ink)}
+.drawer-push-section p{margin:5px 0 8px;color:var(--muted);font-size:11px;line-height:1.4}
+.drawer-push-section .text-button{min-height:36px;padding:0;border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:700;text-align:left}
+.drawer-push-section .text-button:disabled{opacity:.72}
+.drawer-signout{width:100%;min-height:46px;display:flex;align-items:center;gap:11px;padding:0 13px;border:1px solid var(--accent-line);border-radius:12px;background:transparent;color:var(--accent);font-size:13px;font-weight:650;text-align:left;touch-action:manipulation}
+.drawer-signout span{font-size:18px}
+@media(max-width:600px){.drawer-footer{padding-right:12px;padding-left:12px}}
