@@ -827,3 +827,10 @@ body.drawer-open{overflow:hidden}
 .drawer-profile-identity{min-width:0;display:flex;align-items:center;gap:10px}
 .drawer-profile-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-soft);font-size:22px}
 .drawer-profile-identity strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:15px;font-weight:700}
+
+.drawer-header{padding-left:28px;border-bottom:0}
+.drawer-profile-heading{display:flex;align-items:center;gap:0}
+.drawer-profile-identity{width:100%;gap:13px}
+.drawer-profile-identity strong{font-size:14px;font-weight:650}
+.drawer-footer{border-top:0}
+@media(max-width:600px){.drawer-header{padding-left:24px}}
