@@ -835,18 +835,16 @@ body.drawer-open{overflow:hidden}
 .drawer-footer{border-top:0}
 @media(max-width:600px){.drawer-header{padding-left:24px}}
 
-/* Calm dialog dismissal: keep the entrance animation from restarting on close. */
+/* Strong, polished dialog dismissal; don't restart the opening animation as the popup closes. */
 @keyframes sunshineDialogDismiss{
-  from{opacity:1;transform:translateY(0) scale(1)}
-  to{opacity:0;transform:translateY(6px) scale(.99)}
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  34%{opacity:1;transform:translateY(-2px) scale(1.008)}
+  100%{opacity:0;transform:translateY(18px) scale(.965)}
 }
-@keyframes sunshineBackdropDismiss{
-  from{opacity:1}
-  to{opacity:0}
-}
+@keyframes sunshineBackdropDismiss{from{opacity:1}to{opacity:0}}
 .modal-backdrop:not([hidden]):not(.is-closing){animation:sunshineBackdropIn 280ms var(--motion-ease-out) both}
-.modal-backdrop:not([hidden]).is-closing{animation:sunshineBackdropDismiss 180ms ease-out both!important}
-.modal-backdrop.is-closing .modal{animation:sunshineDialogDismiss 180ms cubic-bezier(.22,.68,0,1) both!important}
+.modal-backdrop:not([hidden]).is-closing{animation:sunshineBackdropDismiss 230ms ease-out both!important}
+.modal-backdrop.is-closing .modal{animation:sunshineDialogDismiss 230ms cubic-bezier(.32,.72,0,1) both!important}
 .modal-backdrop.is-closing .modal>*{animation:none!important}
 @media(prefers-reduced-motion:reduce){
   .modal-backdrop:not([hidden]):not(.is-closing){animation:none!important}
