@@ -739,3 +739,34 @@ button:active{transition-duration:var(--motion-press)}
  #taskList.tab-entering{animation:daylightBackdropIn 120ms ease-out both}
  .app-menu:not([hidden]),.category-filter-panel:not([hidden]){animation:daylightBackdropIn 120ms ease-out both}
 }
+
+/* Expressive, staged dialog reveal: spatial cue + focus on the next input. */
+@keyframes sunshineDialogIn{
+  0%{opacity:0;transform:translateY(28px) scale(.93)}
+  78%{opacity:1;transform:translateY(-2px) scale(1.008)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes sunshineDialogOut{to{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes sunshineDialogContentIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sunshineBackdropIn{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(7px)}}
+.modal-backdrop:not([hidden]){animation:sunshineBackdropIn 280ms var(--motion-ease-out) both}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal{animation:sunshineDialogIn 360ms var(--motion-ease-out) both}
+.modal-backdrop.is-closing .modal{animation:sunshineDialogOut 190ms var(--motion-ease-out) both!important}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal > :is(.modal-eyebrow,h2,.modal-subtitle){animation:sunshineDialogContentIn 260ms var(--motion-ease-out) both}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal > .modal-eyebrow{animation-delay:40ms}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal > h2{animation-delay:75ms}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal > .modal-subtitle{animation-delay:105ms}
+#taskModal:not([hidden]):not(.is-closing) #taskForm > *{animation:sunshineDialogContentIn 260ms var(--motion-ease-out) both}
+#taskModal:not([hidden]):not(.is-closing) #taskForm > :nth-child(1){animation-delay:90ms}
+#taskModal:not([hidden]):not(.is-closing) #taskForm > :nth-child(2){animation-delay:125ms}
+#taskModal:not([hidden]):not(.is-closing) #taskForm > :nth-child(3){animation-delay:160ms}
+#taskModal:not([hidden]):not(.is-closing) #taskForm > :nth-child(4){animation-delay:195ms}
+#taskModal:not([hidden]):not(.is-closing) #taskForm > :nth-child(5){animation-delay:230ms}
+#taskModal:not([hidden]):not(.is-closing) #taskForm > :nth-child(6){animation-delay:265ms}
+@media(prefers-reduced-motion:reduce){
+ .modal-backdrop:not([hidden]){animation:sunshineBackdropIn 120ms ease-out both!important}
+ .modal-backdrop:not([hidden]):not(.is-closing) .modal{animation:daylightBackdropIn 120ms ease-out both!important}
+ .modal-backdrop.is-closing .modal{animation:daylightBackdropIn 120ms ease-out reverse both!important}
+ .modal-backdrop:not([hidden]) .modal > :is(.modal-eyebrow,h2,.modal-subtitle),#taskModal:not([hidden]) #taskForm > *{animation:sunshineDialogFade 100ms ease-out both!important;animation-delay:0ms!important}
+}
+@keyframes sunshineDialogFade{from{opacity:0}to{opacity:1}}
