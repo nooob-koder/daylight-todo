@@ -39,7 +39,7 @@ self.addEventListener('push',event=>{
       actions:[{action:'snooze',title:'Snooze'},{action:'complete',title:'Mark complete'}],
       tag:typeof payload.tag==='string'?payload.tag:undefined,
       renotify:false,
-      data:{url:typeof payload.url==='string'?payload.url:'/',taskId:payload.taskId||payload.task_id||null,userId:payload.userId||payload.user_id||null}
+      data:{url:typeof payload.url==='string'?payload.url:'/',taskId:payload.taskId||payload.task_id||null,taskIds:Array.isArray(payload.taskIds)?payload.taskIds:[],userId:payload.userId||payload.user_id||null}
     };
     await self.registration.showNotification(title,options);
   })());
@@ -49,10 +49,10 @@ self.addEventListener('notificationclick',event=>{
   event.notification.close();
   event.waitUntil((async()=>{
     const data=event.notification.data||{},targetUrl=new URL(data.url||'/',self.location.origin);
-    if(data.taskId&&event.action==='complete'){targetUrl.searchParams.set('notificationAction','complete');targetUrl.searchParams.set('taskId',data.taskId);if(data.userId)targetUrl.searchParams.set('userId',data.userId)}
-    if(data.taskId&&event.action==='snooze'){targetUrl.searchParams.set('notificationAction','snooze');targetUrl.searchParams.set('taskId',data.taskId);if(data.userId)targetUrl.searchParams.set('userId',data.userId)}
+    const taskIds=Array.isArray(data.taskIds)&&data.taskIds.length?data.taskIds:(data.taskId?[data.taskId]:[]);
+    if(taskIds.length&&['complete','snooze'].includes(event.action)){targetUrl.searchParams.set('notificationAction',event.action);targetUrl.searchParams.delete('taskId');taskIds.forEach(id=>targetUrl.searchParams.append('taskIds',id));if(data.userId)targetUrl.searchParams.set('userId',data.userId)}
     const target=targetUrl.href;
-    if(data.taskId&&['snooze','complete'].includes(event.action)){
+    if(taskIds.length&&['snooze','complete'].includes(event.action)){
       try{const opened=await self.clients.openWindow(target);if(opened){await opened.focus();return}}catch(error){console.warn('Could not launch Sunshine directly from the reminder action.',error)}
     }
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
