@@ -834,3 +834,22 @@ body.drawer-open{overflow:hidden}
 .drawer-profile-identity strong{font-size:14px;font-weight:650}
 .drawer-footer{border-top:0}
 @media(max-width:600px){.drawer-header{padding-left:24px}}
+
+/* Calm dialog dismissal: keep the entrance animation from restarting on close. */
+@keyframes sunshineDialogDismiss{
+  from{opacity:1;transform:translateY(0) scale(1)}
+  to{opacity:0;transform:translateY(6px) scale(.99)}
+}
+@keyframes sunshineBackdropDismiss{
+  from{opacity:1}
+  to{opacity:0}
+}
+.modal-backdrop:not([hidden]):not(.is-closing){animation:sunshineBackdropIn 280ms var(--motion-ease-out) both}
+.modal-backdrop:not([hidden]).is-closing{animation:sunshineBackdropDismiss 180ms ease-out both!important}
+.modal-backdrop.is-closing .modal{animation:sunshineDialogDismiss 180ms cubic-bezier(.22,.68,0,1) both!important}
+.modal-backdrop.is-closing .modal>*{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  .modal-backdrop:not([hidden]):not(.is-closing){animation:none!important}
+  .modal-backdrop:not([hidden]).is-closing{animation:sunshineBackdropDismiss 100ms linear both!important}
+  .modal-backdrop.is-closing .modal{animation:sunshineDialogDismiss 100ms ease-out both!important}
+}
