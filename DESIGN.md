@@ -128,7 +128,7 @@ Present task details first, then the category icon, then the completion control 
 Use a neutral surface, fine border, and an obvious focus ring in the selected accent. The task title field is the primary capture point; keep voice entry adjacent to it.
 
 ### Navigation
-Desktop navigation lives in the left sidebar; mobile navigation stays at the bottom. The hamburger opens a partial-width pane. Keep profile identity at the top, Settings, Appearance, and Snooze as separate popup launchers, background reminders in the pane, and Sign out at the bottom.
+Desktop navigation lives in the left sidebar; mobile navigation stays at the bottom. The hamburger opens a partial-width pane. Keep profile identity at the top, Appearance, Settings, and Snooze as separate popup launchers, background reminders in the pane, and Sign out at the bottom.
 
 ### Popups
 Use a centered, viewport-safe surface with protected focus and an obvious close action. Entrances and exits can be more expressive than routine task motion, but remain smooth, interruptible, and respectful of reduced-motion preferences.
