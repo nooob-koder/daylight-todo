@@ -948,6 +948,7 @@ body.drawer-open{overflow:hidden}
 :root[data-theme="dark"] .mobile-nav{background:#111!important;border-color:#252525!important}
 :root[data-theme="dark"] .mobile-nav-item:not(.active){background:transparent!important}
 :root[data-theme="dark"] .mobile-nav-item.active{background:#000!important;border:1px solid #262626}
+:root[data-theme="dark"] #mobileSectionNav .mobile-nav-item.active{background:#000!important;background-color:#000!important;border-color:#222!important}
 .modal-backdrop:not([hidden]) .modal.is-sheet-dragging{animation:none!important;transition:none!important;transform:translate3d(0,var(--sheet-drag-y,0px),0)}
 .modal-backdrop:not([hidden]) .modal.sheet-resting{animation:none!important}
 
