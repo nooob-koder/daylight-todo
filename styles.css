@@ -1043,3 +1043,9 @@ body.drawer-open{overflow:hidden}
 .drawer-menu-items{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .drawer-footer{flex:none;min-height:0;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:600px){.preferences-modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px)!important}.drawer-footer{max-height:48dvh}}
+
+/* The task sheet must sit above the fixed section bar, and text-only date chips stay horizontal. */
+#taskModal.modal-backdrop{z-index:90}
+#taskModal .task-control-ribbon .date-time-trigger{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;height:42px!important;min-height:42px;padding:0 12px!important;line-height:1.2;white-space:nowrap}
+#taskModal .task-control-ribbon .date-time-trigger span{display:block!important;width:auto!important;max-width:none;overflow:visible;text-overflow:clip;line-height:1.2;text-align:center}
+@media(max-width:700px){#taskModal .modal{max-height:calc(100dvh - env(safe-area-inset-top,0px));padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}}
