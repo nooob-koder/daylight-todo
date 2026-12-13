@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "motion": {
+      "serverUrl": "https://mcp.motion.dev"
+    }
+  }
+}
