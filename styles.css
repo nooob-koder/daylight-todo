@@ -1076,3 +1076,7 @@ body.drawer-open{overflow:hidden}
 #taskModal .task-control-ribbon>.date-time-control .date-time-trigger{padding-right:10px!important;padding-left:10px!important}
 #taskModal .task-control-ribbon>.repeat-row select{padding-right:20px!important;padding-left:20px!important}
 #taskModal .task-control-ribbon>.task-switch-chip{padding-right:9px!important;padding-left:9px!important}
+#taskModal .task-modal-heading{margin-bottom:14px}
+#taskModal .task-control-ribbon{margin-top:12px;margin-bottom:14px}
+#taskModal .task-control-ribbon>.repeat-row select{padding-left:7px!important;padding-right:23px!important;text-align:center!important;text-align-last:center!important;background-position:right 7px center!important}
+#taskModal .category-row{margin-bottom:12px}
