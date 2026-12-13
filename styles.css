@@ -906,4 +906,42 @@ body.drawer-open{overflow:hidden}
 .floating-mic{box-shadow:0 6px 16px rgba(0,0,0,.24)}
 .task-reminder-details .repeat-row{margin-top:8px}
 .task-reminder-details .repeat-row .text-input{width:min(100%,240px);height:42px;font-size:13px}
+/* Center the date, salutation, and supporting line as one calm greeting block. */
+.welcome-row{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
+.welcome-row>div:first-child{width:100%}
+.welcome-row h1{margin:10px 0 8px}
+.date-line#greeting{margin:0;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1.5}
+.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.progress-card{width:min(100%,520px);margin:30px auto 0}
+.progress-copy span{font-size:12px}
+.progress-copy strong{font-size:12px}
+
+/* Bottom-sheet popup system with a draggable, accessible handle. */
+.sheet-handle{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:68px;height:30px;margin:-8px auto 8px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--muted);touch-action:none;cursor:grab}
+.sheet-handle:active{cursor:grabbing}
+.sheet-handle>span{display:block;width:38px;height:4px;border-radius:999px;background:currentColor;opacity:.48;transition:opacity 160ms ease,width 160ms ease}
+.sheet-handle:hover>span,.sheet-handle:focus-visible>span{width:44px;opacity:.78}
+.sheet-handle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modal-backdrop:not([hidden]){place-items:end center;padding:0!important}
+.modal{width:min(640px,100%);max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:22px 30px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(var(--sheet-drag-y,0px));}
+.preferences-modal{max-height:88dvh}
+.preferences-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.modal-backdrop:not([hidden]):not(.is-closing) .modal{animation:sunshineSheetEnter 320ms var(--motion-ease-out,cubic-bezier(.22,1,.36,1)) both!important}
+.modal-backdrop.is-closing .modal{animation:sunshineSheetDismiss 220ms cubic-bezier(.4,0,1,1) both!important}
+.modal.is-sheet-dragging{animation:none!important;transition:none!important;transform:translateY(var(--sheet-drag-y,0px))}
+.modal.sheet-resting{animation:none!important}
+.modal-backdrop.is-closing .modal>*{animation:none!important}
+@keyframes sunshineSheetEnter{from{opacity:.78;transform:translateY(46px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sunshineSheetDismiss{from{opacity:1;transform:translateY(var(--sheet-drag-y,0px))}to{opacity:0;transform:translateY(100%)}}
+@media(max-width:700px){
+  .welcome-row h1{font-size:clamp(26px,7vw,34px);margin:10px 0 8px;letter-spacing:-.035em}
+  .subtitle{font-size:14px}
+  .progress-card{width:100%;margin-top:27px}
+  .section-heading{align-items:center}
+  .modal{width:100%;max-width:none;max-height:calc(92dvh - env(safe-area-inset-top,0px));padding:20px 22px calc(24px + env(safe-area-inset-bottom,0px))}
+  .preferences-modal{max-height:calc(90dvh - env(safe-area-inset-top,0px))}
+  .modal h2{padding-right:34px}
+  .close-modal{top:18px;right:17px}
+}
+:root[data-theme="dark"] .mobile-nav{background:#0b0b0b!important;border:1px solid #242424;border-bottom:0;box-shadow:0 -8px 24px rgba(255,255,255,.055),0 -1px 2px rgba(255,255,255,.045)}
 
