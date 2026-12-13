@@ -1059,3 +1059,14 @@ body.drawer-open{overflow:hidden}
 .preferences-scroll{padding-right:16px;scrollbar-gutter:stable}
 .sheet-handle{width:96px;height:46px;margin:-16px auto 0}
 @media(max-width:700px){#taskModal .modal{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
+
+/* Make every task option chip share one aligned surface and one control height. */
+#taskModal .task-control-ribbon>.date-time-control .date-time-trigger,
+#taskModal .task-control-ribbon>.repeat-row select,
+#taskModal .task-control-ribbon>.task-switch-chip{height:42px!important;min-height:42px!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--chip-surface)!important;border:1px solid var(--chip-outline)!important;border-radius:10px!important;color:var(--ink)!important}
+#taskModal .task-control-ribbon>.date-time-control .date-time-trigger{flex-direction:row!important;padding:0 13px!important}
+#taskModal .task-control-ribbon>.repeat-row select{width:max-content!important;min-width:0!important;max-width:none!important;padding:0 20px!important;text-align:center!important;text-align-last:center!important;line-height:1.2}
+#taskModal .task-control-ribbon>.task-switch-chip{padding:0 11px!important}
+:root[data-theme="dark"] #taskModal .task-control-ribbon>.date-time-control .date-time-trigger,
+:root[data-theme="dark"] #taskModal .task-control-ribbon>.repeat-row select,
+:root[data-theme="dark"] #taskModal .task-control-ribbon>.task-switch-chip{background:var(--chip-surface)!important;border-color:var(--chip-outline)!important;color:#f2f2f2!important}
