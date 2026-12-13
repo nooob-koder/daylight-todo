@@ -1018,3 +1018,17 @@ body.drawer-open{overflow:hidden}
 :root[data-theme="dark"] .task-time,
 :root[data-theme="dark"] .task-category-label,
 :root[data-theme="dark"] .task-badge{background:var(--chip-surface);border:1px solid var(--chip-outline);border-radius:8px;padding:3px 8px;width:max-content;max-width:100%}
+
+/* Keep the task sheet actions reachable above the phone's fixed navigation. */
+#taskModal .task-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:0;margin:0 0 4px}
+#taskModal .task-heading-copy{min-width:0}
+#taskModal .task-modal-heading .modal-eyebrow{margin:0 0 5px}
+#taskModal .task-modal-heading h2{margin:0;padding:0!important}
+#taskModal .task-header-actions{display:flex;align-items:center;gap:9px;flex:none}
+#taskModal .task-header-icon{width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid var(--chip-outline);border-radius:11px;background:var(--chip-surface);color:var(--accent);transition:background-color 160ms ease,border-color 160ms ease,transform 160ms ease}
+#taskModal .task-header-icon:hover{background:var(--accent-soft);border-color:var(--accent-line);transform:translateY(-1px)}
+#taskModal .task-header-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#taskModal .task-header-icon:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#taskModal .category-emoji-picker{top:auto!important;bottom:calc(100% + 10px)!important;right:0;z-index:40;max-height:min(38dvh,300px);overflow-y:auto}
+#taskModal .date-time-trigger{min-width:0!important}
+@media(max-width:700px){#taskModal .task-header-actions{gap:6px}#taskModal .task-header-icon{width:38px;height:38px}}
