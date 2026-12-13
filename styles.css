@@ -985,3 +985,36 @@ body.drawer-open{overflow:hidden}
   #taskModal .modal{padding-top:18px}
   #taskModal .task-control-ribbon{margin-top:16px}
 }
+
+/* Shared compact chip language for task options and task metadata. */
+:root{--chip-surface:#f6f6f4;--chip-outline:#e2e2df}
+:root[data-theme="dark"]{--chip-surface:#19191e;--chip-outline:#34343b}
+#taskModal .task-control-ribbon .date-time-trigger,
+#taskModal .task-control-ribbon .repeat-row select,
+#taskModal .task-switch-chip,
+.snooze-options .text-button{background:var(--chip-surface)!important;border:1px solid var(--chip-outline)!important;border-radius:10px!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#taskModal .task-control-ribbon .date-time-trigger:hover,
+#taskModal .task-control-ribbon .repeat-row select:hover,
+#taskModal .task-switch-chip:hover,
+.snooze-options .text-button:hover{border-color:var(--accent-line)!important;background:var(--accent-soft)!important}
+#taskModal .task-control-ribbon .date-time-trigger svg{color:var(--muted);stroke:currentColor}
+#taskModal .task-switch-chip[for="taskImportant"]>span:first-child{display:flex;align-items:center;gap:7px}
+#taskModal .task-switch-chip[for="taskImportant"]>span:first-child::before{content:"";width:8px;height:8px;border-radius:50%;background:#ef5264;flex:none}
+#taskModal .task-control-ribbon .repeat-row select{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 11px center!important}
+#taskModal .category-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:18px;margin:0 0 16px}
+#taskModal .category-row>.field-label{margin:0!important;white-space:nowrap}
+#taskModal .category-row .category-entry{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;width:100%;min-width:0}
+#taskModal .category-row .category-entry>.text-input{width:100%;min-width:0;height:42px;border-radius:10px;background:var(--chip-surface);border-color:var(--chip-outline)}
+#taskModal .category-row .category-emoji{width:46px;height:42px;border-radius:10px;background:var(--chip-surface);border-color:var(--chip-outline)}
+:root[data-theme="dark"] #taskModal .task-control-ribbon .date-time-trigger,
+:root[data-theme="dark"] #taskModal .task-control-ribbon .repeat-row select,
+:root[data-theme="dark"] #taskModal .task-switch-chip,
+:root[data-theme="dark"] #taskModal .category-row .category-entry>.text-input,
+:root[data-theme="dark"] #taskModal .category-row .category-emoji,
+:root[data-theme="dark"] .snooze-options .text-button{color:#f2f2f2!important}
+:root:not([data-theme="dark"]) .task-time,
+:root:not([data-theme="dark"]) .task-category-label,
+:root:not([data-theme="dark"]) .task-badge{background:var(--chip-surface);border:1px solid var(--chip-outline);border-radius:8px;padding:3px 8px;width:max-content;max-width:100%}
+:root[data-theme="dark"] .task-time,
+:root[data-theme="dark"] .task-category-label,
+:root[data-theme="dark"] .task-badge{background:var(--chip-surface);border:1px solid var(--chip-outline);border-radius:8px;padding:3px 8px;width:max-content;max-width:100%}
