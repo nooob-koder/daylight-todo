@@ -1081,7 +1081,10 @@ body.drawer-open{overflow:hidden}
 #taskModal .task-control-ribbon>.repeat-row select{padding-left:7px!important;padding-right:23px!important;text-align:center!important;text-align-last:center!important;background-position:right 7px center!important}
 #taskModal .category-row{margin-bottom:12px}
 @media(max-width:900px){
-  .app-shell{min-height:100dvh}
-  .main-content{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}
-  .content-wrap{padding-bottom:8px!important}
+  body:has(.app-shell:not([hidden])){height:100dvh;min-height:0;overflow:hidden}
+  .app-shell{height:100dvh;min-height:0;overflow:hidden}
+  .main-content{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;padding-bottom:0!important}
+  .main-content>.topbar{flex:none}
+  .content-wrap{order:1;flex:1 1 auto;width:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px!important}
+  .mobile-nav{order:2;position:relative;inset:auto;bottom:auto;flex:none;z-index:15}
 }
