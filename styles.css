@@ -945,7 +945,7 @@ body.drawer-open{overflow:hidden}
 }
 :root[data-theme="dark"] .mobile-nav{background:#0b0b0b!important;border:1px solid #242424;border-bottom:0;box-shadow:0 -8px 24px rgba(255,255,255,.055),0 -1px 2px rgba(255,255,255,.045)}
 :root .mobile-nav-item:not(.active){background:transparent!important;box-shadow:none!important}
-:root[data-theme="dark"] .mobile-nav{background:#111!important;border-color:#252525!important}
+:root[data-theme="dark"] .mobile-nav{background:#111!important;border-top-color:#252525!important;border-left:0!important;border-right:0!important;border-bottom:0!important}
 :root[data-theme="dark"] .mobile-nav-item:not(.active){background:transparent!important}
 :root[data-theme="dark"] .mobile-nav-item.active{background:#000!important;border:1px solid #262626}
 :root[data-theme="dark"] #mobileSectionNav .mobile-nav-item.active{background:#000!important;background-color:#000!important;border-color:#222!important}
