@@ -944,4 +944,10 @@ body.drawer-open{overflow:hidden}
   .close-modal{top:18px;right:17px}
 }
 :root[data-theme="dark"] .mobile-nav{background:#0b0b0b!important;border:1px solid #242424;border-bottom:0;box-shadow:0 -8px 24px rgba(255,255,255,.055),0 -1px 2px rgba(255,255,255,.045)}
+:root .mobile-nav-item:not(.active){background:transparent!important;box-shadow:none!important}
+:root[data-theme="dark"] .mobile-nav{background:#111!important;border-color:#252525!important}
+:root[data-theme="dark"] .mobile-nav-item:not(.active){background:transparent!important}
+:root[data-theme="dark"] .mobile-nav-item.active{background:#000!important;border:1px solid #262626}
+.modal-backdrop:not([hidden]) .modal.is-sheet-dragging{animation:none!important;transition:none!important;transform:translate3d(0,var(--sheet-drag-y,0px),0)}
+.modal-backdrop:not([hidden]) .modal.sheet-resting{animation:none!important}
 
