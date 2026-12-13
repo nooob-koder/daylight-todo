@@ -988,7 +988,7 @@ body.drawer-open{overflow:hidden}
 
 /* Shared compact chip language for task options and task metadata. */
 :root{--chip-surface:#f6f6f4;--chip-outline:#e2e2df}
-:root[data-theme="dark"]{--chip-surface:#19191e;--chip-outline:#34343b}
+:root[data-theme="dark"]{--chip-surface:#000;--chip-outline:#292929}
 #taskModal .task-control-ribbon .date-time-trigger,
 #taskModal .task-control-ribbon .repeat-row select,
 #taskModal .task-switch-chip,
@@ -1070,3 +1070,9 @@ body.drawer-open{overflow:hidden}
 :root[data-theme="dark"] #taskModal .task-control-ribbon>.date-time-control .date-time-trigger,
 :root[data-theme="dark"] #taskModal .task-control-ribbon>.repeat-row select,
 :root[data-theme="dark"] #taskModal .task-control-ribbon>.task-switch-chip{background:var(--chip-surface)!important;border-color:var(--chip-outline)!important;color:#f2f2f2!important}
+#taskModal .task-control-ribbon>.date-time-control .date-time-trigger,
+#taskModal .task-control-ribbon>.repeat-row select,
+#taskModal .task-control-ribbon>.task-switch-chip{height:38px!important;min-height:38px!important;border-radius:9px!important}
+#taskModal .task-control-ribbon>.date-time-control .date-time-trigger{padding-right:10px!important;padding-left:10px!important}
+#taskModal .task-control-ribbon>.repeat-row select{padding-right:20px!important;padding-left:20px!important}
+#taskModal .task-control-ribbon>.task-switch-chip{padding-right:9px!important;padding-left:9px!important}
