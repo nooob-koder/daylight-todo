@@ -1060,6 +1060,10 @@ body.drawer-open{overflow:hidden}
 .sheet-handle{width:96px;height:46px;margin:-16px auto 0}
 @media(max-width:700px){#taskModal .modal{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
 
+/* Settings scroll only when its content exceeds the available panel height. */
+.preferences-scroll{scrollbar-gutter:auto!important;overflow-y:auto;overflow-x:hidden;padding-right:2px!important}
+#profileIconSettings{max-height:none!important;overflow:visible!important;padding-right:0!important;scrollbar-width:auto;scrollbar-color:auto}
+
 /* Make every task option chip share one aligned surface and one control height. */
 #taskModal .task-control-ribbon>.date-time-control .date-time-trigger,
 #taskModal .task-control-ribbon>.repeat-row select,
