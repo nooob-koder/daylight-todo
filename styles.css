@@ -1080,3 +1080,8 @@ body.drawer-open{overflow:hidden}
 #taskModal .task-control-ribbon{margin-top:12px;margin-bottom:14px}
 #taskModal .task-control-ribbon>.repeat-row select{padding-left:7px!important;padding-right:23px!important;text-align:center!important;text-align-last:center!important;background-position:right 7px center!important}
 #taskModal .category-row{margin-bottom:12px}
+@media(max-width:900px){
+  .app-shell{min-height:100dvh}
+  .main-content{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}
+  .content-wrap{padding-bottom:8px!important}
+}
