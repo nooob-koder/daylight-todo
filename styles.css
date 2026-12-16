@@ -1092,3 +1092,58 @@ body.drawer-open{overflow:hidden}
   .content-wrap{order:1;flex:1 1 auto;width:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px!important}
   .mobile-nav{order:2;position:relative;inset:auto;bottom:auto;flex:none;z-index:15}
 }
+
+/* Forgot password, signup pause notice, announcement banner, and Admin Console */
+.auth-link-row{display:flex;justify-content:flex-end;margin-top:10px}
+.auth-link-center{justify-content:center;margin-top:14px}
+.auth-forgot-btn{font-size:12px;padding:4px 2px}
+.auth-paused-note{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--chip-surface);color:var(--muted);font-size:13px;line-height:1.55;text-align:center}
+.announcement-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 24px;padding:11px 14px;border:1px solid var(--accent-line);border-radius:10px;background:var(--accent-soft);color:var(--ink)}
+.announcement-banner-text{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.announcement-dismiss{flex:none;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:19px;line-height:1;display:grid;place-items:center}
+.announcement-dismiss:hover{color:var(--ink);background:rgba(128,128,128,.12)}
+.nav-admin-bar{background:var(--accent)}
+.admin-console{max-width:860px}
+.admin-console-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.admin-console-header h1{font:600 31px/1.25 Manrope,sans-serif;letter-spacing:-1.1px;margin:0 0 6px}
+.admin-refresh-btn{flex:none}
+.admin-stats-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:34px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.admin-stat-item{display:grid;gap:4px}
+.admin-stat-item span{font-size:12px;color:var(--muted)}
+.admin-stat-item strong{font:600 18px/1.2 Manrope,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.admin-section{margin-top:34px}
+.admin-section .section-heading{gap:16px}
+.admin-user-list{display:grid}
+.admin-user-row{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.admin-user-meta{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.admin-user-copy{min-width:0;display:grid;gap:2px}
+.admin-user-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-user-title strong{font-size:14px;font-weight:600;color:var(--ink)}
+.admin-user-copy small{font-size:12px;color:var(--muted)}
+.admin-reset-badge{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid var(--accent-line);border-radius:999px;background:var(--accent-soft);color:var(--accent-dark);font-size:11px;font-weight:600}
+.admin-user-actions{display:flex;align-items:center;gap:8px;flex:none}
+.admin-pin-btn{padding:8px 12px;font-size:12px}
+.admin-delete-btn{padding:8px 12px;border:1px solid #ecc9c4;border-radius:6px;background:transparent;color:#b35348;font-size:12px;font-weight:600}
+.admin-delete-btn:hover{background:#f9eeec;border-color:#d89c94}
+.admin-empty-users{padding:26px 4px;color:var(--muted);font-size:13px}
+.admin-control-list{display:grid}
+.admin-control-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.admin-control-row>span:first-child{display:grid;gap:3px;min-width:0}
+.admin-control-row strong{font-size:14px;font-weight:600;color:var(--ink)}
+.admin-control-row small{font-size:12px;color:var(--muted);line-height:1.45}
+.admin-control-row .switch{flex:none}
+.admin-announcement-control{padding:18px 2px 4px}
+.admin-announcement-control .display-name-row{display:flex;gap:8px;align-items:center}
+.admin-announcement-control .display-name-row .text-input{flex:1;min-width:0}
+:root[data-theme="dark"] .admin-stats-bar{background:#050505;border-color:#1e1e1e}
+:root[data-theme="dark"] .admin-reset-badge{color:var(--ink)}
+:root[data-theme="dark"] .admin-delete-btn{border-color:#4b2622;color:#ee8b80}
+:root[data-theme="dark"] .admin-delete-btn:hover{background:#24110f;border-color:#743832}
+:root[data-theme="dark"] .auth-paused-note{background:#090909;border-color:#262626}
+@media(max-width:700px){
+  .admin-console-header{align-items:flex-start;flex-direction:column}
+  .admin-stats-bar{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 14px}
+  .admin-user-row{flex-direction:column;align-items:stretch;gap:10px}
+  .admin-user-actions{justify-content:flex-end}
+  .admin-announcement-control .display-name-row{flex-wrap:wrap}
+}

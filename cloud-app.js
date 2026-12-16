@@ -13,7 +13,8 @@
   const html = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const localKey = 'daylight.appearance';
     const startupParams=new URLSearchParams(location.search);
-  let db=null, authUser=null, currentProfile=null, profiles=[], selectedProfileId=null, tasks=[], view='important', editingId=null, voiceDraft=null, recognition=null, notificationWorker=null, toastTimer=null, autoThemeTimer=null, tabTransitionTimer=null, signupIcon=iconChoices[0], remindersInFlight=new Set(), pushSubscriptionActive=false, swipeGesture=null, searchQuery='', categoryFilter='', showAllActiveTasks=false, collapsedDateGroups=new Set(), taskShortcutPending=['new-task','new-task-voice'].includes(startupParams.get('action')), voiceShortcutPending=startupParams.get('action')==='new-task-voice', deferredInstallPrompt=null, pendingSnoozeTask=null, pendingSnoozeTasks=[];
+  let db=null, supabaseConfig={url:'',publishableKey:''}, authUser=null, currentProfile=null, profiles=[], selectedProfileId=null, tasks=[], view='important', editingId=null, voiceDraft=null, recognition=null, notificationWorker=null, toastTimer=null, autoThemeTimer=null, tabTransitionTimer=null, signupIcon=iconChoices[0], adminCreateIcon=iconChoices[0], remindersInFlight=new Set(), pushSubscriptionActive=false, swipeGesture=null, searchQuery='', categoryFilter='', showAllActiveTasks=false, collapsedDateGroups=new Set(), taskShortcutPending=['new-task','new-task-voice'].includes(startupParams.get('action')), voiceShortcutPending=startupParams.get('action')==='new-task-voice', deferredInstallPrompt=null, pendingSnoozeTask=null, pendingSnoozeTasks=[], appSettings={allow_signups:true,voice_entry_enabled:true,reminders_enabled:true,announcement_text:''}, passwordResetRequests=[], adminResetTarget=null;
+  const isAdminProfile=()=>currentProfile?.role==='admin';
 
 const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
   function offlineDb(){if(!('indexedDB'in window))return Promise.reject(new Error('Offline storage is unavailable'));if(!offlineDbPromise)offlineDbPromise=new Promise((resolve,reject)=>{const request=indexedDB.open(offlineDbName,1);request.onupgradeneeded=()=>{const store=request.result.createObjectStore('records',{keyPath:'key'});store.createIndex('kind','kind',{unique:false})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});return offlineDbPromise}
@@ -36,11 +37,12 @@ const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
   window.addEventListener('online',()=>{setOfflineIndicator();syncPendingChanges()});window.addEventListener('offline',setOfflineIndicator);
 
   function setStatus(message, isError=false){const node=$('#authStatus');node.textContent=message;node.classList.toggle('error',isError)}
-  function showAuth(mode='login'){ $('#authGate').hidden=false;$('#appShell').hidden=true;$('#floatingActions').hidden=true;$('#loginForm').hidden=mode!=='login';$('#signupForm').hidden=mode!=='signup';$('#loginTab').classList.toggle('active',mode==='login');$('#signupTab').classList.toggle('active',mode==='signup');$('#authHeading').textContent=mode==='login'?'Welcome back':'Create your profile';$('#authCopy').textContent=mode==='login'?'Sign in to open your personal task list.':'Choose a username, PIN, and profile icon.';setStatus(''); }
+  function syncSignupAvailability(){const allowed=appSettings.allow_signups!==false;$('#signupPausedNote').hidden=allowed;$('#signupFields').hidden=!allowed}
+  function showAuth(mode='login'){ $('#authGate').hidden=false;$('#appShell').hidden=true;$('#floatingActions').hidden=true;$('#loginForm').hidden=mode!=='login';$('#signupForm').hidden=mode!=='signup';$('#forgotForm').hidden=mode!=='forgot';$('.auth-tabs').hidden=mode==='forgot';$('#loginTab').classList.toggle('active',mode==='login');$('#signupTab').classList.toggle('active',mode==='signup');$('#authHeading').textContent=mode==='login'?'Welcome back':mode==='signup'?'Create your profile':'Reset your PIN';$('#authCopy').textContent=mode==='login'?'Sign in to open your personal task list.':mode==='signup'?'Choose a username, PIN, and profile icon.':'Enter your username to send a reset request to Admin.';if(mode==='signup')syncSignupAvailability();setStatus(''); }
   function usernameEmail(username){return `${username.trim().toLowerCase()}@daylight-todo-nooob-koder.vercel.app`}
   function legacyUsernameEmail(username){return `${username.trim().toLowerCase()}@users.example.com`}
   function usernameError(username){return /^[A-Za-z0-9_]{3,24}$/.test(username)?'':'Use 3–24 letters, numbers, or underscores for your username.'}
-  function setConfigError(message){$('#authHeading').textContent='One quick setup step';$('#authCopy').textContent=message;$('#loginForm').hidden=true;$('#signupForm').hidden=true;$('#loginTab').hidden=true;$('#signupTab').hidden=true;setStatus('The app needs its Supabase project settings before profiles can sign in.',true)}
+  function setConfigError(message){$('#authHeading').textContent='One quick setup step';$('#authCopy').textContent=message;$('#loginForm').hidden=true;$('#signupForm').hidden=true;$('#forgotForm').hidden=true;$('.auth-tabs').hidden=true;setStatus('The app needs its Supabase project settings before profiles can sign in.',true)}
 
   function applyAppearance(){let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}const requestedMode=prefs.mode||'light',hour=new Date().getHours(),effectiveMode=requestedMode==='auto'?(hour>=6&&hour<18?'light':'dark'):requestedMode;document.documentElement.dataset.theme=effectiveMode;document.documentElement.dataset.scheme=prefs.scheme==='indigo'?'white':(prefs.scheme||'sage');const meta=$('meta[name="theme-color"]');if(meta)meta.content=effectiveMode==='dark'?'#000000':'#ffffff';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===requestedMode));document.querySelectorAll('[data-scheme]').forEach(b=>b.classList.toggle('selected',b.dataset.scheme===document.documentElement.dataset.scheme));const toggle=$('#floatingMotionToggle');if(toggle)toggle.checked=prefs.floating!==false;setFloatingMode(prefs.floating!==false);clearTimeout(autoThemeTimer);if(requestedMode==='auto'){const next=new Date();if(hour<6)next.setHours(6,0,0,100);else if(hour<18)next.setHours(18,0,0,100);else{next.setDate(next.getDate()+1);next.setHours(6,0,0,100)}autoThemeTimer=setTimeout(applyAppearance,Math.max(1000,next.getTime()-Date.now()))}}
   function updateAppearance(key,value){let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}prefs[key]=value;localStorage.setItem(localKey,JSON.stringify(prefs));applyAppearance()}
@@ -137,9 +139,9 @@ const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
       handle.addEventListener('click',event=>{if(suppressClick){event.preventDefault();event.stopPropagation();return}closeModal(modal.closest('.modal-backdrop'))});
     });
   }
-  function openTask(task=null){editingId=task?.id||null;$('#taskDate').hidden=true;$('#taskTime').hidden=true;$('#deleteTask').hidden=!task;$('#taskTitle').value=task?.title||'';$('#taskDate').value=task?.task_date||task?.date||todayKey;$('#taskTime').value=(task?.task_time||task?.time||'09:00').slice(0,5);syncScheduleLabels();$('#taskImportant').checked=task?task.task_group==='important':false;$('#taskRepeat').value=task?.repeat_frequency||'none';$('#completionControl').hidden=!task||!task.done;$('#taskCompleted').checked=!!task?.done;$('#taskCategory').value=task?.category||'';categoryEmojiWasChosen=!!task?.category_emoji;$('#taskReminder').checked=task?.reminder??true;refreshCategoryEmoji(true);if(task?.category_emoji)$('#categoryEmoji').textContent=task.category_emoji;$('#modalTitle').textContent=task?'Edit task':'Add a task';$('#taskHeaderSave').setAttribute('aria-label',task?'Save changes':'Save task');$('#taskHeaderSave').title=task?'Save changes':'Save task';updateReminderHint();$('#categoryEmojiPicker').hidden=true;$('#categoryEmoji').setAttribute('aria-expanded','false');openModal($('#taskModal'),$('#taskTitle'))}
+  function openTask(task=null){if(isAdminProfile())return;editingId=task?.id||null;$('#taskDate').hidden=true;$('#taskTime').hidden=true;$('#deleteTask').hidden=!task;$('#taskTitle').value=task?.title||'';$('#taskDate').value=task?.task_date||task?.date||todayKey;$('#taskTime').value=(task?.task_time||task?.time||'09:00').slice(0,5);syncScheduleLabels();$('#taskImportant').checked=task?task.task_group==='important':false;$('#taskRepeat').value=task?.repeat_frequency||'none';$('#completionControl').hidden=!task||!task.done;$('#taskCompleted').checked=!!task?.done;$('#taskCategory').value=task?.category||'';categoryEmojiWasChosen=!!task?.category_emoji;$('#taskReminder').checked=appSettings.reminders_enabled?(task?.reminder??true):false;refreshCategoryEmoji(true);if(task?.category_emoji)$('#categoryEmoji').textContent=task.category_emoji;$('#modalTitle').textContent=task?'Edit task':'Add a task';$('#taskHeaderSave').setAttribute('aria-label',task?'Save changes':'Save task');$('#taskHeaderSave').title=task?'Save changes':'Save task';updateReminderHint();$('#categoryEmojiPicker').hidden=true;$('#categoryEmoji').setAttribute('aria-expanded','false');openModal($('#taskModal'),$('#taskTitle'))}
       function clearLaunchAction(){const url=new URL(location.href);url.searchParams.delete('action');history.replaceState(null,'',url.pathname+url.search+url.hash)}
-function openPendingTaskShortcut(){if(!taskShortcutPending||!currentProfile)return;taskShortcutPending=false;const startVoice=voiceShortcutPending;voiceShortcutPending=false;clearLaunchAction();openTask();if(startVoice)setTimeout(startVoiceIntoTask,220)}
+function openPendingTaskShortcut(){if(isAdminProfile()||!taskShortcutPending||!currentProfile)return;taskShortcutPending=false;const startVoice=voiceShortcutPending&&appSettings.voice_entry_enabled;voiceShortcutPending=false;clearLaunchAction();openTask();if(startVoice)setTimeout(startVoiceIntoTask,220)}
 function updateReminderHint(permission=('Notification'in window?Notification.permission:'unsupported')){const note=$('#permissionNote');if(!note)return;if(permission==='denied')note.textContent='Notifications are blocked. Allow them in this site’s settings near the address bar.';else if(permission==='unsupported')note.textContent='This browser does not support desktop notifications.';else if(permission==='granted')note.textContent='Notifications are on. Keep Sunshine open to receive reminders.';else note.textContent='Allow notifications when your browser asks. Keep Sunshine open to receive reminders.';}
   async function permissionForReminders(){if(!('Notification'in window)){updateReminderHint('unsupported');return 'unsupported'}let permission=Notification.permission;if(permission==='default'){try{permission=await Notification.requestPermission()}catch{permission=Notification.permission}}updateReminderHint(permission);return permission;}
   function getNotificationWorker(){if(!('serviceWorker'in navigator)||!window.isSecureContext)return Promise.resolve(null);if(!notificationWorker)notificationWorker=navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).catch(()=>null);return notificationWorker}
@@ -150,7 +152,7 @@ function updateReminderHint(permission=('Notification'in window?Notification.per
   function isIOSInstalled(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
   function updatePushHelp(message){const help=$('#pushHelp');if(help)help.textContent=message}
   async function refreshPushState(){
-    pushSubscriptionActive=false;const button=$('#enablePush');if(!button)return;
+    pushSubscriptionActive=false;const button=$('#enablePush');if(!button||isAdminProfile()||!appSettings.reminders_enabled)return;
     if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)||!window.isSecureContext){button.disabled=true;button.textContent='Background reminders unavailable';updatePushHelp('This browser does not support background reminders.');return}
     if(isIOSDevice()&&!isIOSInstalled()){button.disabled=true;button.textContent='Add Sunshine to Home Screen';updatePushHelp('On iPhone or iPad, add Sunshine to your Home Screen first, then open it there to enable reminders.');return}
     if(authUser&&selectedProfileId!==authUser.id){button.disabled=true;button.textContent='Sign in as this profile';updatePushHelp('Background reminders are managed by each profile on its own signed-in devices.');return}
@@ -183,21 +185,41 @@ function updateReminderHint(permission=('Notification'in window?Notification.per
     finally{button.disabled=false;await refreshPushState()}
   }
   async function showReminderBatch(items){if(!('Notification'in window)||Notification.permission!=='granted'||!items.length)return false;const title=items.length===1?items[0].title:items.length+' reminders due',body=items.length>1?items.map(item=>item.title).join(' · '):'';const options={body:body,tag:'sunshine-'+items[0].user_id+'-'+Math.floor(Date.now()/60000),renotify:false,actions:[{action:'snooze',title:'Snooze'},{action:'complete',title:'Mark complete'}],data:{taskIds:items.map(item=>item.id),userId:items[0].user_id,url:'/'}};try{const reg=await getNotificationWorker();if(reg&&reg.showNotification){await reg.showNotification(title,options);return true}new Notification(title,options);return true}catch(error){console.warn('Unable to display task reminders.',error);return false}}
-  function checkReminders(){if(pushSubscriptionActive||!authUser||!currentProfile||selectedProfileId!==authUser.id||!('Notification'in window)||Notification.permission!=='granted')return;const now=Date.now(),due=[];for(const task of tasks){if(task.done||!task.reminder)continue;const dueAt=task.reminder_snoozed_until?new Date(task.reminder_snoozed_until).getTime():new Date(task.task_date+'T'+task.task_time).getTime(),key='daylight.notified.'+task.user_id+'.'+task.id+'.'+dueAt;if(dueAt<=now&&now-dueAt<=5*60_000&&!localStorage.getItem(key)&&!remindersInFlight.has(key)){remindersInFlight.add(key);due.push({task:task,key:key})}}if(!due.length)return;showReminderBatch(due.map(item=>item.task)).then(shown=>{if(shown)due.forEach(item=>localStorage.setItem(item.key,'1'))}).catch(error=>console.warn('Unable to display task reminders.',error)).finally(()=>due.forEach(item=>remindersInFlight.delete(item.key)))}
+  function checkReminders(){if(isAdminProfile()||!appSettings.reminders_enabled||pushSubscriptionActive||!authUser||!currentProfile||selectedProfileId!==authUser.id||!('Notification'in window)||Notification.permission!=='granted')return;const now=Date.now(),due=[];for(const task of tasks){if(task.done||!task.reminder)continue;const dueAt=task.reminder_snoozed_until?new Date(task.reminder_snoozed_until).getTime():new Date(task.task_date+'T'+task.task_time).getTime(),key='daylight.notified.'+task.user_id+'.'+task.id+'.'+dueAt;if(dueAt<=now&&now-dueAt<=5*60_000&&!localStorage.getItem(key)&&!remindersInFlight.has(key)){remindersInFlight.add(key);due.push({task:task,key:key})}}if(!due.length)return;showReminderBatch(due.map(item=>item.task)).then(shown=>{if(shown)due.forEach(item=>localStorage.setItem(item.key,'1'))}).catch(error=>console.warn('Unable to display task reminders.',error)).finally(()=>due.forEach(item=>remindersInFlight.delete(item.key)))}
   function clearNotificationAction(){const url=new URL(location.href);['notificationAction','taskId','taskIds','userId'].forEach(key=>url.searchParams.delete(key));history.replaceState(null,'',url.pathname+url.search+url.hash)}
-  async function handleNotificationLaunch(){const params=new URLSearchParams(location.search),action=params.get('notificationAction'),ownerId=params.get('userId');let ids=params.getAll('taskIds').flatMap(value=>value.split(',')).filter(Boolean);if(params.get('taskId'))ids.push(params.get('taskId'));ids=Array.from(new Set(ids));if(!action||!ids.length||!authUser)return;if(ownerId&&ownerId!==authUser.id&&currentProfile&&currentProfile.role!=='admin'){clearNotificationAction();showToast('Sign in as the profile that owns this task to use its reminder.');return}if(ownerId&&currentProfile&&currentProfile.role==='admin'&&selectedProfileId!==ownerId){selectedProfileId=ownerId;renderProfileControls();await loadTasks()}const result=await db.from('tasks').select('*').eq('user_id',ownerId||authUser.id).in('id',ids);clearNotificationAction();if(result.error||!result.data||!result.data.length){showToast('Could not open this reminder.');return}const data=result.data;pendingSnoozeTasks=data;pendingSnoozeTask=data[0];if(action==='snooze'){openModal($('#snoozeChoiceModal'));requestAnimationFrame(()=>$('#snoozeCustomMinutes').focus());return}if(action==='complete'){for(const task of data){const okay=await advanceTask(task);if(!okay){showToast('Could not schedule the next repeat.');return}}render();showToast(data.length>1?data.length+' tasks marked complete':(data[0].repeat_frequency&&data[0].repeat_frequency!=='none'?'Completed · next repeat scheduled':'Task marked complete'));return}pendingSnoozeTask=null;pendingSnoozeTasks=[]}
+  async function handleNotificationLaunch(){const params=new URLSearchParams(location.search),action=params.get('notificationAction'),ownerId=params.get('userId');let ids=params.getAll('taskIds').flatMap(value=>value.split(',')).filter(Boolean);if(params.get('taskId'))ids.push(params.get('taskId'));ids=Array.from(new Set(ids));if(!action||!ids.length||!authUser)return;if(isAdminProfile()){clearNotificationAction();return}if(ownerId&&ownerId!==authUser.id){clearNotificationAction();showToast('Sign in as the profile that owns this task to use its reminder.');return}const result=await db.from('tasks').select('*').eq('user_id',authUser.id).in('id',ids);clearNotificationAction();if(result.error||!result.data||!result.data.length){showToast('Could not open this reminder.');return}const data=result.data;pendingSnoozeTasks=data;pendingSnoozeTask=data[0];if(action==='snooze'){openModal($('#snoozeChoiceModal'));requestAnimationFrame(()=>$('#snoozeCustomMinutes').focus());return}if(action==='complete'){for(const task of data){const okay=await advanceTask(task);if(!okay){showToast('Could not schedule the next repeat.');return}}render();showToast(data.length>1?data.length+' tasks marked complete':(data[0].repeat_frequency&&data[0].repeat_frequency!=='none'?'Completed · next repeat scheduled':'Task marked complete'));return}pendingSnoozeTask=null;pendingSnoozeTasks=[]}
   async function snoozeNotification(minutes){const pending=pendingSnoozeTasks.length?pendingSnoozeTasks:(pendingSnoozeTask?[pendingSnoozeTask]:[]);if(!pending.length||!Number.isInteger(minutes)||minutes<1||minutes>10080)return;const until=new Date(Date.now()+minutes*60_000).toISOString();let saved=true;for(const task of pending)saved=(await persistTaskUpdate(task,{reminder_sent_at:null,reminder_snoozed_until:until}))&&saved;if(saved){pendingSnoozeTask=null;pendingSnoozeTasks=[];$('#snoozeCustomMinutes').value='';await closeModal($('#snoozeChoiceModal'));renderSnoozedReminders();const hours=Math.floor(minutes/60),mins=minutes%60,label=hours&&mins?hours+' hour'+(hours===1?'':'s')+' and '+mins+' minute'+(mins===1?'':'s'):hours?hours+' hour'+(hours===1?'':'s'):mins+' minute'+(mins===1?'':'s');showToast('Reminder snoozed for '+label+'.')}else showToast('Could not snooze this reminder.')}
   function renderSnoozedReminders(){const list=$('#snoozedReminderList');if(!list)return;const snoozed=tasks.filter(task=>!task.done&&task.reminder&&task.reminder_snoozed_until&&new Date(task.reminder_snoozed_until)>new Date()).sort((a,b)=>a.reminder_snoozed_until.localeCompare(b.reminder_snoozed_until));list.innerHTML=snoozed.length?snoozed.map(task=>'<div class="snoozed-reminder-item" data-snoozed-id="'+html(task.id)+'"><div><strong>'+html(task.title)+'</strong><small>Reminds '+html(new Date(task.reminder_snoozed_until).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}))+'</small></div><div class="snoozed-reminder-actions"><button class="text-button" type="button" data-snoozed-action="again" data-id="'+html(task.id)+'">Snooze again</button><button class="text-button" type="button" data-snoozed-action="cancel" data-id="'+html(task.id)+'">Cancel</button></div></div>').join(''):'<p class="mode-note">No snoozed reminders.</p>'}
   async function manageSnoozedReminder(event){const button=event.target.closest('[data-snoozed-action]');if(!button)return;const task=tasks.find(item=>item.id===button.dataset.id);if(!task)return;if(button.dataset.snoozedAction==='again'){pendingSnoozeTask=task;pendingSnoozeTasks=[task];openModal($('#snoozeChoiceModal'));return}await persistTaskUpdate(task,{reminder_snoozed_until:null,reminder_sent_at:new Date().toISOString()});renderSnoozedReminders();showToast('Snoozed reminder cancelled.')}
 
 async function loadProfiles(){if(navigator.onLine){const {data,error}=await db.from('profiles').select('id,username,display_name,icon,role').order('username');if(!error){profiles=data||[];await cacheProfiles(profiles);return}console.warn('Using saved profiles while offline.',error)}profiles=(await Promise.all((await offlineGet('profile-index')||[]).map(async id=>await offlineGet(profileCacheKey(id))))).filter(Boolean);if(currentProfile&&!profiles.some(profile=>profile.id===currentProfile.id))profiles.push(currentProfile);}
-  async function ensureProfile(user){if(navigator.onLine){const {data,error}=await db.from('profiles').select('id,username,display_name,icon,role').eq('id',user.id).maybeSingle();if(!error&&data){await offlinePut(profileCacheKey(user.id),'profile',data);const ids=await offlineGet('profile-index')||[];if(!ids.includes(user.id))await offlinePut('profile-index','profile-index',[...ids,user.id]);return data}if(error)console.warn('Using saved profile while offline.',error)}const cached=await offlineGet(profileCacheKey(user.id));if(cached)return cached;if(user.email===usernameEmail('Admin'))throw new Error('This Admin profile has not been saved on this device yet. Connect once while online.');throw new Error('This profile has not been saved on this device yet. Connect once while online.');}
+  async function cacheSingleProfile(profile){await offlinePut(profileCacheKey(profile.id),'profile',profile);const ids=await offlineGet('profile-index')||[];if(!ids.includes(profile.id))await offlinePut('profile-index','profile-index',[...ids,profile.id]);return profile}
+  async function ensureProfile(user){if(navigator.onLine){const {data,error}=await db.from('profiles').select('id,username,display_name,icon,role').eq('id',user.id).maybeSingle();if(!error&&data)return await cacheSingleProfile(data);if(!error&&!data&&user.email!==usernameEmail('Admin')&&user.email!==legacyUsernameEmail('Admin')){const metaUsername=String(user.user_metadata?.username||'').trim(),metaIcon=iconChoices.includes(user.user_metadata?.icon)?user.user_metadata.icon:iconChoices[0];if(!usernameError(metaUsername)&&metaUsername.toLowerCase()!=='admin'){const created=await db.from('profiles').insert({id:user.id,username:metaUsername,display_name:metaUsername,icon:metaIcon,role:'user'}).select('id,username,display_name,icon,role').single();if(!created.error&&created.data)return await cacheSingleProfile(created.data)}}if(error)console.warn('Using saved profile while offline.',error)}const cached=await offlineGet(profileCacheKey(user.id));if(cached)return cached;if(user.email===usernameEmail('Admin'))throw new Error('This Admin profile has not been saved on this device yet. Connect once while online.');throw new Error('This profile has not been saved on this device yet. Connect once while online.');}
   async function migrateLocalTasks(profile){const marker=`daylight.cloud-migrated.${profile.id}`;if(localStorage.getItem(marker))return;let localUsers=[];try{localUsers=JSON.parse(localStorage.getItem('daylight.users')||'[]')}catch{}const match=localUsers.find(u=>String(u.name||'').toLowerCase()===profile.username.toLowerCase());const legacyKey=match?`daylight.tasks.${match.id}`:(profile.username.toLowerCase()==='parth'?'daylight.tasks':'');if(!legacyKey)return;let legacy=[];try{legacy=JSON.parse(localStorage.getItem(legacyKey)||'[]')}catch{}if(!legacy.length){localStorage.setItem(marker,'1');return}const existing=await db.from('tasks').select('id').eq('user_id',profile.id).limit(1);if(existing.error)throw existing.error;if(!existing.data.length){const rows=legacy.filter(t=>t.title&&t.date&&t.time).map(t=>({user_id:profile.id,title:t.title,task_date:t.date,task_time:t.time,reminder:!!t.reminder,done:!!t.done}));if(rows.length){const inserted=await db.from('tasks').insert(rows);if(inserted.error)throw inserted.error}}localStorage.setItem(marker,'1');}
-      async function enterApp(user){
-    hideStartupSplash();authUser=user;try{currentProfile=await ensureProfile(user);if(navigator.onLine)await migrateLocalTasks(currentProfile);await loadProfiles();selectedProfileId=currentProfile.id;$('#authGate').hidden=true;$('#appShell').hidden=false;$('#floatingActions').hidden=false;initFloatingActions();$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderProfileControls();await loadTasks();showSwipeDemo();openPendingTaskShortcut();await handleNotificationLaunch();await refreshPushState();if(!pushSubscriptionActive)showToast('Enable Background Reminders from Settings for reliable notifications');checkReminders();if(navigator.onLine)syncPendingChanges();}
+  async function loadAppSettings(){
+    try{const cached=JSON.parse(localStorage.getItem('sunshine.app-settings')||'null');if(cached&&typeof cached==='object')appSettings={...appSettings,...cached}}catch{}
+    if(!db||!navigator.onLine)return appSettings;
+    const {data,error}=await db.from('app_settings').select('allow_signups,voice_entry_enabled,reminders_enabled,announcement_text').eq('id',1).maybeSingle();
+    if(!error&&data){appSettings={...appSettings,...data};try{localStorage.setItem('sunshine.app-settings',JSON.stringify(appSettings))}catch{}}
+    return appSettings;
+  }
+  function applyAppSettingsToUI(){
+    syncSignupAvailability();
+    if(!currentProfile||isAdminProfile()){$('#announcementBanner').hidden=true;return}
+    const notice=String(appSettings.announcement_text||'').trim();
+    const dismissed=sessionStorage.getItem('sunshine.dismissed-announcement')===notice;
+    $('#announcementBannerText').textContent=notice;
+    $('#announcementBanner').hidden=!notice||dismissed;
+    $('#voiceButton').hidden=!appSettings.voice_entry_enabled;
+    $('.reminder-chip').hidden=!appSettings.reminders_enabled;
+    const snoozeAction=$('[data-drawer-action="snooze"]');if(snoozeAction)snoozeAction.hidden=!appSettings.reminders_enabled;
+    const pushSection=$('.drawer-push-section');if(pushSection)pushSection.hidden=!appSettings.reminders_enabled;
+  }
+  async function enterApp(user){
+    hideStartupSplash();authUser=user;try{currentProfile=await ensureProfile(user);await loadAppSettings();const admin=isAdminProfile();$('#authGate').hidden=true;$('#appShell').hidden=false;$('#userWorkspace').hidden=admin;$('#adminConsole').hidden=!admin;$('#taskSidebarNav').hidden=admin;$('#adminSidebarNav').hidden=!admin;$('#sidebarSectionLabel').textContent=admin?'ADMINISTRATION':'WORKSPACE';$('#mobileSectionNav').hidden=admin;$('#searchToggle').hidden=admin;$('#floatingActions').hidden=admin;$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderProfileControls();if(admin){selectedProfileId=null;tasks=[];await renderAdminConsole();return}if(navigator.onLine)await migrateLocalTasks(currentProfile);await loadProfiles();selectedProfileId=currentProfile.id;initFloatingActions();applyAppSettingsToUI();await loadTasks();showSwipeDemo();openPendingTaskShortcut();await handleNotificationLaunch();await refreshPushState();if(appSettings.reminders_enabled&&!pushSubscriptionActive)showToast('Enable Background Reminders from Settings for reliable notifications');checkReminders();if(navigator.onLine)syncPendingChanges();}
     catch(error){console.error(error);$('#appShell').hidden=true;$('#authGate').hidden=false;setStatus(error.message||'Could not load your profile. Check the Supabase setup.',true)}
   }
-function renderProfileControls(){const isAdmin=currentProfile.role==='admin';$('#drawerProfileIcon').textContent=profileIconFor(currentProfile);$('#drawerProfileName').textContent=profileName(currentProfile);$('#manageUsers').hidden=!isAdmin;$('#floatingProfileIcon').textContent=profileIconFor(currentProfile);$('#floatingProfileIcon').style.transform='';$('#displayName').value=currentProfile.display_name||currentProfile.username;}
+function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfileIcon').textContent=profileIconFor(currentProfile);$('#drawerProfileName').textContent=profileName(currentProfile);const adminActions=$('.drawer-admin-actions');if(adminActions)adminActions.hidden=true;const floatSection=$('#floatingMotionToggle')?.closest('.appearance-section');if(floatSection)floatSection.hidden=isAdmin;const snoozeAction=$('[data-drawer-action="snooze"]');if(snoozeAction)snoozeAction.hidden=isAdmin||!appSettings.reminders_enabled;const pushSection=$('.drawer-push-section');if(pushSection)pushSection.hidden=isAdmin||!appSettings.reminders_enabled;$('#floatingProfileIcon').textContent=profileIconFor(currentProfile);$('#floatingProfileIcon').style.transform='';$('#displayName').value=currentProfile.display_name||currentProfile.username;}
   function categoryKey(value){return String(value||'General').trim().toLocaleLowerCase()||'general'}
   function collapseRepeatSeries(rows){
     const groups=new Map(),ordinary=[];
@@ -377,23 +399,135 @@ function repeatDateForSequence(task,sequence){
     recognition.onend=()=>{button.classList.remove('listening');if(button.dataset.keyboardFallback!=='true')button.setAttribute('aria-label','Create task with voice')};
     try{recognition.start()}catch{useKeyboardVoice()}
   }
-  async function renderUsers(){if(navigator.onLine){const {data,error}=await db.from('profiles').select('id,username,display_name,icon,role').order('username');if(!error){profiles=data||[];await cacheProfiles(profiles)}}if(!profiles.length)await loadProfiles();if(!profiles.length){showToast('Connect once to load profiles.');return}renderProfileControls();$('#userList').innerHTML=profiles.map(p=>`<div class="user-row"><div class="user-avatar">${html(profileIconFor(p))}</div><div class="user-row-name">${html(profileName(p))}<small>@${html(p.username)}</small>${p.role==='admin'?'<span>Admin</span>':''}${p.id===authUser.id?'<span>Current</span>':''}</div>${p.id!==authUser.id&&p.role!=='admin'?`<button type="button" class="user-remove" data-remove-user="${html(p.id)}" aria-label="Delete ${html(profileName(p))}">×</button>`:''}</div>`).join('');openModal($('#usersModal'))}
-  async function deleteProfile(event){const button=event.target.closest('[data-remove-user]');if(!button)return;const target=profiles.find(p=>p.id===button.dataset.removeUser);if(!target||target.role==='admin'||!window.confirm(`Delete ${target.username} and permanently remove their tasks?`))return;const {error}=await db.rpc('admin_delete_profile',{target_profile:target.id});if(error){showToast('Could not delete profile.');console.error(error);return}profiles=profiles.filter(p=>p.id!==target.id);if(selectedProfileId===target.id){selectedProfileId=currentProfile.id;await loadTasks()}renderProfileControls();$('#userList').innerHTML=profiles.map(p=>`<div class="user-row"><div class="user-avatar">${html(profileIconFor(p))}</div><div class="user-row-name">${html(p.username)}${p.role==='admin'?'<span>Admin</span>':''}${p.id===authUser.id?'<span>Current</span>':''}</div>${p.id!==authUser.id&&p.role!=='admin'?`<button type="button" class="user-remove" data-remove-user="${html(p.id)}" aria-label="Delete ${html(p.username)}">×</button>`:''}</div>`).join('');showToast('Profile removed')}
+  async function renderAdminConsole(){
+    if(!isAdminProfile())return;
+    $('#settingAllowSignups').checked=appSettings.allow_signups!==false;
+    $('#settingVoiceEntry').checked=appSettings.voice_entry_enabled!==false;
+    $('#settingReminders').checked=appSettings.reminders_enabled!==false;
+    $('#settingAnnouncement').value=appSettings.announcement_text||'';
+    if(!navigator.onLine){showToast('Connect to the internet to manage users and settings.');return}
+    const [profilesRes,resetsRes,statsRes]=await Promise.all([
+      db.from('profiles').select('id,username,display_name,icon,role,created_at').order('username'),
+      db.from('password_reset_requests').select('profile_id,requested_at'),
+      db.rpc('get_admin_app_stats'),
+      loadAppSettings()
+    ]);
+    if(!profilesRes.error){profiles=profilesRes.data||[];await cacheProfiles(profiles)}
+    passwordResetRequests=resetsRes.error?[]:(resetsRes.data||[]);
+    const resetByProfile=new Map(passwordResetRequests.map(item=>[item.profile_id,item.requested_at]));
+    const stats=Array.isArray(statsRes.data)?statsRes.data[0]:statsRes.data;
+    const userProfiles=profiles.filter(p=>p.role!=='admin').sort((a,b)=>{
+      const aReq=resetByProfile.has(a.id)?1:0,bReq=resetByProfile.has(b.id)?1:0;
+      if(aReq!==bReq)return bReq-aReq;
+      return profileName(a).localeCompare(profileName(b));
+    });
+    $('#statTotalUsers').textContent=stats?String(stats.total_users):String(userProfiles.length);
+    $('#statPendingResets').textContent=stats?String(stats.pending_resets):String(passwordResetRequests.length);
+    $('#statPushDevices').textContent=stats?String(stats.active_push_devices):'—';
+    $('#statCronStatus').textContent=stats?(stats.cron_active?'Active':'Paused'):'—';
+    $('#settingAllowSignups').checked=appSettings.allow_signups!==false;
+    $('#settingVoiceEntry').checked=appSettings.voice_entry_enabled!==false;
+    $('#settingReminders').checked=appSettings.reminders_enabled!==false;
+    $('#settingAnnouncement').value=appSettings.announcement_text||'';
+    const list=$('#adminUserList');
+    if(!userProfiles.length){
+      list.innerHTML='<p class="admin-empty-users">No user profiles yet. Use Add user to create one.</p>';
+      return;
+    }
+    list.innerHTML=userProfiles.map(p=>{
+      const requestedAt=resetByProfile.get(p.id);
+      const resetNote=requestedAt?`<span class="admin-reset-badge" title="Requested ${html(new Date(requestedAt).toLocaleString())}">PIN reset requested</span>`:'';
+      return `<div class="admin-user-row" data-user-id="${html(p.id)}"><div class="admin-user-meta"><div class="user-avatar">${html(profileIconFor(p))}</div><div class="admin-user-copy"><div class="admin-user-title"><strong>${html(profileName(p))}</strong>${resetNote}</div><small>@${html(p.username)}</small></div></div><div class="admin-user-actions"><button type="button" class="cancel-btn admin-pin-btn" data-admin-reset-pin="${html(p.id)}">Reset PIN</button><button type="button" class="admin-delete-btn" data-admin-delete-user="${html(p.id)}">Delete</button></div></div>`;
+    }).join('');
+  }
+  async function updateAppSetting(patch,successMessage='Settings saved'){
+    if(!isAdminProfile())return false;
+    const next={...appSettings,...patch,updated_at:new Date().toISOString()};
+    const {data,error}=await db.from('app_settings').update({
+      allow_signups:next.allow_signups,
+      voice_entry_enabled:next.voice_entry_enabled,
+      reminders_enabled:next.reminders_enabled,
+      announcement_text:next.announcement_text,
+      updated_at:next.updated_at
+    }).eq('id',1).select('allow_signups,voice_entry_enabled,reminders_enabled,announcement_text').single();
+    if(error){console.error(error);showToast('Could not save setting.');return false}
+    appSettings={...appSettings,...data};
+    try{localStorage.setItem('sunshine.app-settings',JSON.stringify(appSettings))}catch{}
+    showToast(successMessage);
+    return true;
+  }
+  async function handleAdminUserAction(event){
+    const resetBtn=event.target.closest('[data-admin-reset-pin]');
+    if(resetBtn){
+      const target=profiles.find(p=>p.id===resetBtn.dataset.adminResetPin&&p.role!=='admin');
+      if(!target)return;
+      adminResetTarget=target;
+      $('#adminResetPinTitle').textContent=`Reset PIN for ${profileName(target)}`;
+      $('#adminResetPinSubtitle').textContent=`Set a new 6–12 digit PIN for @${target.username}.`;
+      $('#adminResetPinInput').value='';
+      openModal($('#adminResetPinModal'),$('#adminResetPinInput'));
+      return;
+    }
+    const delBtn=event.target.closest('[data-admin-delete-user]');
+    if(delBtn){
+      const target=profiles.find(p=>p.id===delBtn.dataset.adminDeleteUser&&p.role!=='admin');
+      if(!target||!window.confirm(`Delete @${target.username} and permanently remove their account and tasks?`))return;
+      const {error}=await db.rpc('admin_delete_profile',{target_profile:target.id});
+      if(error){showToast('Could not delete user.');console.error(error);return}
+      showToast(`Removed @${target.username}`);
+      await renderAdminConsole();
+    }
+  }
+  function renderIconChoiceGrid(container,selectedIcon,onSelect){
+    if(!container)return;
+    container.replaceChildren();
+    iconChoices.forEach(icon=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.className=`profile-icon-choice${icon===selectedIcon?' selected':''}`;
+      button.textContent=icon;
+      button.title=iconLabels[icon];
+      button.setAttribute('aria-label',`Choose ${iconLabels[icon]}`);
+      button.setAttribute('aria-pressed',String(icon===selectedIcon));
+      button.onclick=()=>{
+        onSelect(icon);
+        container.querySelectorAll('.profile-icon-choice').forEach(b=>{
+          b.classList.toggle('selected',b===button);
+          b.setAttribute('aria-pressed',String(b===button));
+        });
+      };
+      container.append(button);
+    });
+  }
 
 async function boot(){
     updateInstallButton();
-    iconChoices.forEach(icon=>{const button=document.createElement('button');button.type='button';button.className=`profile-icon-choice${icon===signupIcon?' selected':''}`;button.textContent=icon;button.title=iconLabels[icon];button.setAttribute('aria-label',`Choose ${iconLabels[icon]}`);button.setAttribute('aria-pressed',String(icon===signupIcon));button.onclick=()=>{signupIcon=icon;document.querySelectorAll('#profileIconChoices .profile-icon-choice').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',String(b===button))})};$('#profileIconChoices').append(button)});
+    renderIconChoiceGrid($('#profileIconChoices'),signupIcon,icon=>{signupIcon=icon});
+    renderIconChoiceGrid($('#adminCreateIconChoices'),adminCreateIcon,icon=>{adminCreateIcon=icon});
     if('serviceWorker'in navigator&&window.isSecureContext){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__sunshineControllerRefresh)return;window.__sunshineControllerRefresh=true;location.reload()});navigator.serviceWorker.register('./sw.js').then(registration=>registration.update()).catch(error=>console.warn('Offline app setup unavailable.',error));}setOfflineIndicator();applyAppearance();$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
-    try{const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw new Error('Add the Supabase URL and publishable key to the Vercel project settings.');const config=await response.json();if(!config.url||!config.publishableKey)throw new Error('Supabase project settings are missing.');if(!window.supabase?.createClient)throw new Error('Could not load the Supabase client. Check your internet connection.');db=window.supabase.createClient(config.url,config.publishableKey);const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await enterApp(data.session.user);else{hideStartupSplash();showAuth('login');if(sessionStorage.getItem('sunshine.session-ended')){sessionStorage.removeItem('sunshine.session-ended');showToast('You have been logged out, kindly login in again')}}}
+    try{const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw new Error('Add the Supabase URL and publishable key to the Vercel project settings.');const config=await response.json();if(!config.url||!config.publishableKey)throw new Error('Supabase project settings are missing.');if(!window.supabase?.createClient)throw new Error('Could not load the Supabase client. Check your internet connection.');supabaseConfig={url:config.url,publishableKey:config.publishableKey};db=window.supabase.createClient(config.url,config.publishableKey);await loadAppSettings();const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await enterApp(data.session.user);else{hideStartupSplash();showAuth('login');if(sessionStorage.getItem('sunshine.session-ended')){sessionStorage.removeItem('sunshine.session-ended');showToast('You have been logged out, kindly login in again')}}}
     catch(error){console.error(error);showConfigMessage(error.message)}
   }
   function hideStartupSplash(){const splash=$('#startupSplash');if(splash){splash.classList.add('splash-exit');setTimeout(()=>{splash.hidden=true},220)}}
   function showConfigMessage(message){hideStartupSplash();$('#authGate').hidden=false;$('#appShell').hidden=true;setConfigError(message)}
 
   $('#loginTab').onclick=()=>showAuth('login');$('#signupTab').onclick=()=>showAuth('signup');
+  $('#forgotPasswordBtn').onclick=()=>{$('#forgotUsername').value=$('#loginUsername').value.trim();showAuth('forgot');$('#forgotUsername').focus()};
+  $('#backToLoginBtn').onclick=()=>showAuth('login');
+  $('#forgotForm').addEventListener('submit',async event=>{
+    event.preventDefault();if(!db)return;
+    const username=$('#forgotUsername').value.trim();
+    if(usernameError(username)){setStatus(usernameError(username),true);return}
+    if(username.toLowerCase()==='admin'){setStatus('Change the Admin password from Settings or Supabase Auth.',true);return}
+    setStatus('Sending reset request…');
+    const {error}=await db.rpc('request_password_reset',{p_username:username});
+    if(error){setStatus(error.message||'Could not send reset request.',true);console.error(error);return}
+    $('#forgotUsername').value='';
+    setStatus('Reset request sent. Ask Admin to set a new PIN for your profile, then sign in here.');
+  });
   $('#loginForm').addEventListener('submit',async event=>{event.preventDefault();if(!db)return;const username=$('#loginUsername').value.trim(),password=$('#loginPassword').value;if(usernameError(username)){setStatus(usernameError(username),true);return}setStatus('Signing in…');let {data,error}=await db.auth.signInWithPassword({email:usernameEmail(username),password});if(error&&/invalid login credentials/i.test(error.message)){const legacy=await db.auth.signInWithPassword({email:legacyUsernameEmail(username),password});data=legacy.data;error=legacy.error}if(error){setStatus(error.message.toLowerCase().includes('email_provider_disabled')?'Email/password sign-in is disabled in Supabase Auth settings.':'That username and password did not match.',true);return}await enterApp(data.user)});
-  $('#signupForm').addEventListener('submit',async event=>{event.preventDefault();if(!db)return;const username=$('#signupUsername').value.trim(),pin=$('#signupPin').value;if(usernameError(username)){setStatus(usernameError(username),true);return}if(username.toLowerCase()==='admin'){setStatus('Admin is reserved for the administrator profile.',true);return}if(!/^\d{6,12}$/.test(pin)){setStatus('Choose a numeric PIN with 6–12 digits.',true);return}setStatus('Creating your profile…');const {data,error}=await db.auth.signUp({email:usernameEmail(username),password:pin,options:{data:{username,icon:signupIcon}}});if(error){const message=error.message.toLowerCase();const status=message.includes('email_provider_disabled')||message.includes('email signups are disabled')?'Email/password sign-in is disabled in Supabase. Ask Admin to enable the Email provider in Auth settings.':message.includes('already')?'That username is already taken.':message.includes('password')?'That PIN does not meet the password rules. Choose 6–12 digits.':'Could not create the profile: '+error.message;setStatus(status,true);console.error(error);return}if(!data.session){setStatus('Profile created, but email confirmation is still on. Turn off email confirmation in Supabase Auth, then sign in.',true);return}const inserted=await db.from('profiles').insert({id:data.user.id,username,icon:signupIcon,role:'user'});if(inserted.error){setStatus('Account created, but profile setup failed. Ask Admin to check the database setup.',true);console.error(inserted.error);return}await enterApp(data.user)});
-  $('#addProfile').onclick=async()=>{closeModal($('#usersModal'));await db.auth.signOut();showAuth('signup')};$('#signOut').onclick=async()=>{await closeAppDrawer();sessionStorage.setItem('sunshine.session-ended','1');await db.auth.signOut();authUser=null;currentProfile=null;profiles=[];tasks=[];showAuth('login')};
+  $('#signupForm').addEventListener('submit',async event=>{event.preventDefault();if(!db)return;await loadAppSettings();if(appSettings.allow_signups===false){syncSignupAvailability();setStatus('New profile registration is currently paused by Admin.',true);return}const username=$('#signupUsername').value.trim(),pin=$('#signupPin').value;if(usernameError(username)){setStatus(usernameError(username),true);return}if(username.toLowerCase()==='admin'){setStatus('Admin is reserved for the administrator profile.',true);return}if(!/^\d{6,12}$/.test(pin)){setStatus('Choose a numeric PIN with 6–12 digits.',true);return}setStatus('Creating your profile…');const {data,error}=await db.auth.signUp({email:usernameEmail(username),password:pin,options:{data:{username,icon:signupIcon}}});if(error){const message=error.message.toLowerCase();const status=message.includes('email_provider_disabled')||message.includes('email signups are disabled')?'Email/password sign-in is disabled in Supabase. Ask Admin to enable the Email provider in Auth settings.':message.includes('already')?'That username is already taken.':message.includes('password')?'That PIN does not meet the password rules. Choose 6–12 digits.':'Could not create the profile: '+error.message;setStatus(status,true);console.error(error);return}if(!data.session){setStatus('Profile created, but email confirmation is still on. Turn off email confirmation in Supabase Auth, then sign in.',true);return}const inserted=await db.from('profiles').insert({id:data.user.id,username,display_name:username,icon:signupIcon,role:'user'});if(inserted.error){setStatus('Account created, but profile setup failed. Ask Admin to check the database setup.',true);console.error(inserted.error);return}await enterApp(data.user)});
+  $('#signOut').onclick=async()=>{await closeAppDrawer();sessionStorage.setItem('sunshine.session-ended','1');await db.auth.signOut();authUser=null;currentProfile=null;selectedProfileId=null;profiles=[];tasks=[];passwordResetRequests=[];adminResetTarget=null;$('#adminConsole').hidden=true;$('#userWorkspace').hidden=false;await loadAppSettings();showAuth('login')};
   let drawerCloseTimer=0,drawerClosePromise=null;
   function openAppDrawer(){const drawer=$('#appDrawer'),scrim=$('#drawerScrim');refreshPushState();if(drawerCloseTimer)clearTimeout(drawerCloseTimer);drawerCloseTimer=0;drawerClosePromise=null;drawer.hidden=false;scrim.hidden=false;scrim.setAttribute('aria-hidden','false');drawer.classList.remove('is-closing');scrim.classList.remove('is-closing');document.body.classList.add('drawer-open');$('#menuToggle').setAttribute('aria-expanded','true');requestAnimationFrame(()=>{drawer.classList.add('is-open');scrim.classList.add('is-open')});drawer.querySelector('[data-drawer-action]')?.focus()}
   function closeAppDrawer(){const drawer=$('#appDrawer'),scrim=$('#drawerScrim');if(!drawer||drawer.hidden)return Promise.resolve();if(drawerClosePromise)return drawerClosePromise;drawer.classList.remove('is-open');drawer.classList.add('is-closing');scrim.classList.remove('is-open');scrim.classList.add('is-closing');scrim.setAttribute('aria-hidden','true');document.body.classList.remove('drawer-open');$('#menuToggle').setAttribute('aria-expanded','false');drawerClosePromise=new Promise(resolve=>{drawerCloseTimer=setTimeout(()=>{drawer.hidden=true;scrim.hidden=true;drawer.classList.remove('is-closing');scrim.classList.remove('is-closing');drawerCloseTimer=0;drawerClosePromise=null;$('#menuToggle').focus();resolve()},260)});return drawerClosePromise}
@@ -413,11 +547,70 @@ async function boot(){
   $('#filterToggle').onclick=()=>{const panel=$('#categoryFilterPanel'),open=panel.hidden;panel.hidden=!open;$('#filterToggle').setAttribute('aria-expanded',String(open))};
   document.addEventListener('click',e=>{if(!e.target.closest('#searchPanel')&&!e.target.closest('#searchToggle'))closeSearch();if(!e.target.closest('.category-filter-control'))closeCategoryFilter()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAppMenu();closeSearch();closeCategoryFilter();return}const drawer=$('#appDrawer');if(!drawer.hidden&&e.key==='Tab'){const items=[...drawer.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')].filter(item=>item.offsetWidth||item.offsetHeight||item.getClientRects().length);if(!items.length){e.preventDefault();drawer.focus();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&(document.activeElement===first||!drawer.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!drawer.contains(document.activeElement))){e.preventDefault();first.focus()}}});$('#floatingMotionToggle').addEventListener('change',event=>updateAppearance('floating',event.target.checked));
-  $('#manageUsers').onclick=async()=>{await closeModal($('#settingsPopup'),false);renderUsers()};$('#userList').addEventListener('click',deleteProfile);$('#enablePush').onclick=togglePushSubscription;$('#snoozedReminderList').addEventListener('click',manageSnoozedReminder);$('#profileIconSettings').addEventListener('click',saveProfileIcon);$('#saveDisplayName').addEventListener('click',saveDisplayName);$('#categoryEmoji').onclick=()=>{const picker=$('#categoryEmojiPicker');paintCategoryEmojiPicker();picker.hidden=!picker.hidden;$('#categoryEmoji').setAttribute('aria-expanded',String(!picker.hidden))};$('#categoryEmojiPicker').addEventListener('click',chooseCategoryEmoji);document.addEventListener('click',event=>{if(!event.target.closest('.category-entry')){$('#categoryEmojiPicker').hidden=true;$('#categoryEmoji').setAttribute('aria-expanded','false')}});$('#taskCategory').addEventListener('input',()=>{categoryEmojiWasChosen=false;refreshCategoryEmoji()});
+  $('#adminUserList').addEventListener('click',handleAdminUserAction);
+  $('#adminRefreshBtn').onclick=()=>renderAdminConsole();
+  $('#adminAddUserBtn').onclick=()=>{$('#adminCreateUsername').value='';$('#adminCreatePin').value='';adminCreateIcon=iconChoices[0];renderIconChoiceGrid($('#adminCreateIconChoices'),adminCreateIcon,icon=>{adminCreateIcon=icon});openModal($('#adminCreateUserModal'),$('#adminCreateUsername'))};
+  $('#adminResetPinForm').addEventListener('submit',async event=>{
+    event.preventDefault();if(!isAdminProfile()||!adminResetTarget)return;
+    const pin=$('#adminResetPinInput').value;
+    if(!/^\d{6,12}$/.test(pin)){showToast('Choose a numeric PIN with 6–12 digits.');return}
+    const button=$('#adminResetPinSubmit');button.disabled=true;
+    const {error}=await db.rpc('admin_reset_user_pin',{target_profile:adminResetTarget.id,new_pin:pin});
+    button.disabled=false;
+    if(error){console.error(error);showToast(error.message||'Could not reset PIN.');return}
+    const name=adminResetTarget.username;
+    adminResetTarget=null;
+    $('#adminResetPinInput').value='';
+    await closeModal($('#adminResetPinModal'));
+    showToast(`PIN updated for @${name}`);
+    await renderAdminConsole();
+  });
+  $('#adminCreateUserForm').addEventListener('submit',async event=>{
+    event.preventDefault();if(!isAdminProfile())return;
+    const username=$('#adminCreateUsername').value.trim(),pin=$('#adminCreatePin').value;
+    if(usernameError(username)){showToast(usernameError(username));return}
+    if(username.toLowerCase()==='admin'){showToast('Admin is reserved.');return}
+    if(!/^\d{6,12}$/.test(pin)){showToast('Choose a numeric PIN with 6–12 digits.');return}
+    const button=$('#adminCreateUserSubmit');button.disabled=true;
+    try{
+      const tempClient=window.supabase.createClient(supabaseConfig.url,supabaseConfig.publishableKey,{auth:{persistSession:false,autoRefreshToken:false}});
+      const {data,error}=await tempClient.auth.signUp({email:usernameEmail(username),password:pin,options:{data:{username,icon:adminCreateIcon}}});
+      if(error)throw error;
+      if(!data?.user?.id)throw new Error('Could not create auth account.');
+      const inserted=await db.from('profiles').insert({id:data.user.id,username,display_name:username,icon:adminCreateIcon,role:'user'});
+      if(inserted.error)throw inserted.error;
+      await closeModal($('#adminCreateUserModal'));
+      showToast(`Created user @${username}`);
+      await renderAdminConsole();
+    }catch(error){
+      console.error(error);
+      const msg=String(error?.message||'').toLowerCase();
+      showToast(msg.includes('already')?'That username is already taken.':(error?.message||'Could not create user.'));
+    }finally{button.disabled=false}
+  });
+  $('#settingAllowSignups').addEventListener('change',async event=>{
+    const prev=!event.target.checked;
+    const ok=await updateAppSetting({allow_signups:event.target.checked},event.target.checked?'New user signups enabled':'New user signups paused');
+    if(!ok)event.target.checked=prev;
+  });
+  $('#settingVoiceEntry').addEventListener('change',async event=>{
+    const prev=!event.target.checked;
+    const ok=await updateAppSetting({voice_entry_enabled:event.target.checked},event.target.checked?'Voice entry enabled':'Voice entry disabled');
+    if(!ok)event.target.checked=prev;
+  });
+  $('#settingReminders').addEventListener('change',async event=>{
+    const prev=!event.target.checked;
+    const ok=await updateAppSetting({reminders_enabled:event.target.checked},event.target.checked?'Task reminders enabled':'Task reminders disabled');
+    if(!ok)event.target.checked=prev;
+  });
+  $('#saveAnnouncementBtn').onclick=()=>updateAppSetting({announcement_text:$('#settingAnnouncement').value.trim()},'Announcement updated');
+  $('#clearAnnouncementBtn').onclick=async()=>{$('#settingAnnouncement').value='';await updateAppSetting({announcement_text:''},'Announcement cleared')};
+  $('#dismissAnnouncement').onclick=()=>{const text=String(appSettings.announcement_text||'').trim();if(text)try{sessionStorage.setItem('sunshine.dismissed-announcement',text)}catch{};$('#announcementBanner').hidden=true};
+  $('#enablePush').onclick=togglePushSubscription;$('#snoozedReminderList').addEventListener('click',manageSnoozedReminder);$('#profileIconSettings').addEventListener('click',saveProfileIcon);$('#saveDisplayName').addEventListener('click',saveDisplayName);$('#categoryEmoji').onclick=()=>{const picker=$('#categoryEmojiPicker');paintCategoryEmojiPicker();picker.hidden=!picker.hidden;$('#categoryEmoji').setAttribute('aria-expanded',String(!picker.hidden))};$('#categoryEmojiPicker').addEventListener('click',chooseCategoryEmoji);document.addEventListener('click',event=>{if(!event.target.closest('.category-entry')){$('#categoryEmojiPicker').hidden=true;$('#categoryEmoji').setAttribute('aria-expanded','false')}});$('#taskCategory').addEventListener('input',()=>{categoryEmojiWasChosen=false;refreshCategoryEmoji()});
   let floatX=20,floatY=150,floatVx=58,floatVy=43,floatLast=0,floatFrame=0,floatPauseUntil=0;
   function setFloatingMode(enabled){const node=$('#floatingActions');if(!node)return;node.classList.toggle('is-static',!enabled);if(!enabled){if(floatFrame)cancelAnimationFrame(floatFrame);floatFrame=0;node.style.transform='';$('#floatingProfileIcon').style.transform='';return}if(!floatFrame)initFloatingActions()}
   function initFloatingActions(){
-    const node=$('#floatingActions');if(!node||node.hidden||$('#appShell').hidden||floatFrame)return;let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}if(prefs.floating===false){node.classList.add('is-static');node.style.transform='';return}node.classList.remove('is-static');
+    const node=$('#floatingActions');if(!node||node.hidden||$('#appShell').hidden||isAdminProfile()||floatFrame)return;let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}if(prefs.floating===false){node.classList.add('is-static');node.style.transform='';return}node.classList.remove('is-static');
     floatX=Math.max(12,Math.random()*(window.innerWidth-node.offsetWidth-24));
     floatY=Math.max(72,Math.random()*(window.innerHeight-node.offsetHeight-floatBottomGap()-60)+40);
     floatFrame=requestAnimationFrame(animateFloatingActions);
@@ -449,5 +642,5 @@ async function boot(){
   setupSheetHandles();
   document.querySelectorAll('[data-close]').forEach(button=>{button.addEventListener('pointerup',event=>{if(event.pointerType!=='touch'&&event.pointerType!=='pen')return;event.preventDefault();event.stopPropagation();closeModal(button.closest('.modal-backdrop'))});button.onclick=event=>{event.preventDefault();event.stopPropagation();closeModal(button.closest('.modal-backdrop'))}});document.querySelectorAll('.modal-backdrop').forEach(backdrop=>backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModal(backdrop)}));document.addEventListener('keydown',event=>{if(event.key==='Escape'){const openBackdrops=[...document.querySelectorAll('.modal-backdrop:not([hidden])')];if(openBackdrops.length)closeModal(openBackdrops.at(-1));else if(!$('#appDrawer').hidden)closeAppDrawer();return}const backdrop=[...document.querySelectorAll('.modal-backdrop:not([hidden])')].at(-1);if(backdrop&&event.key==='Tab'){const items=[...backdrop.querySelectorAll('a[href],button:not(:disabled):not([hidden]),input:not(:disabled):not([hidden]),select:not(:disabled):not([hidden]),textarea:not(:disabled):not([hidden]),[tabindex]:not([tabindex="-1"])')].filter(item=>item.offsetWidth||item.offsetHeight||item.getClientRects().length);if(!items.length){event.preventDefault();backdrop.querySelector('[role="dialog"]')?.focus();return}const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||!backdrop.contains(document.activeElement))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(document.activeElement===last||!backdrop.contains(document.activeElement))){event.preventDefault();first.focus()}}});
   setupSchedulePickers();$('#taskReminder').addEventListener('change',updateReminderHint);$('#voiceButton').onclick=startVoiceIntoTask;$('#floatingTaskButton').onclick=()=>openTask();$('#floatingActions').addEventListener('pointerdown',()=>{floatPauseUntil=Date.now()+1100});$('#deleteTask').onclick=deleteEditingTask;$('#deleteRepeatOccurrence').onclick=()=>finishTaskDelete(tasks.find(item=>item.id===editingId),'occurrence');$('#deleteRepeatSeries').onclick=()=>finishTaskDelete(tasks.find(item=>item.id===editingId),'series');$('#clearCompleted').onclick=clearCompletedTasks;
-  window.addEventListener('focus',()=>{if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()}});getNotificationWorker();setInterval(checkReminders,15000);startDailyQuotes();boot();
+  window.addEventListener('focus',()=>{if(!isAdminProfile()&&authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(!isAdminProfile()&&authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()}});getNotificationWorker();setInterval(checkReminders,15000);startDailyQuotes();boot();
 })();

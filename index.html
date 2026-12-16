@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=54" />
+  <link rel="stylesheet" href="/styles.css?v=55" />
 </head>
 <body>
   <section class="startup-splash" id="startupSplash" aria-live="polite"><img src="/icons/sunshine-app-192.png" alt=""><strong>Sunshine</strong><span class="splash-status">Opening your task space…</span></section>
@@ -39,13 +39,22 @@
       <form id="loginForm" class="auth-form">
         <label class="field-label" for="loginUsername">Username</label><input id="loginUsername" class="text-input" type="text" autocomplete="username" maxlength="24" placeholder="Your username" required />
         <label class="field-label auth-password-label" for="loginPassword">Password or PIN</label><input id="loginPassword" class="text-input" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+        <div class="auth-link-row"><button class="text-button auth-forgot-btn" id="forgotPasswordBtn" type="button">Forgot password?</button></div>
         <button class="save-btn auth-submit" type="submit">Sign in</button>
       </form>
+      <form id="forgotForm" class="auth-form" hidden>
+        <label class="field-label" for="forgotUsername">Your username</label><input id="forgotUsername" class="text-input" type="text" autocomplete="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="3–24 letters, numbers, or _" required />
+        <button class="save-btn auth-submit" type="submit">Request PIN reset</button>
+        <div class="auth-link-row auth-link-center"><button class="text-button" id="backToLoginBtn" type="button">Back to sign in</button></div>
+      </form>
       <form id="signupForm" class="auth-form" hidden>
-        <label class="field-label" for="signupUsername">Choose a username</label><input id="signupUsername" class="text-input" type="text" autocomplete="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="3–24 letters, numbers, or _" required />
-        <label class="field-label auth-password-label" for="signupPin">Choose a 6-digit PIN</label><input id="signupPin" class="text-input" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" maxlength="12" pattern="[0-9]{6,12}" placeholder="Numbers only" required />
-        <div class="field-label icon-label">Choose your profile icon</div><div class="profile-icon-choices" id="profileIconChoices" role="group" aria-label="Choose profile icon"></div>
-        <button class="save-btn auth-submit" type="submit">Create profile</button>
+        <p class="auth-paused-note" id="signupPausedNote" hidden>New profile registration is currently paused by Admin.</p>
+        <div id="signupFields">
+          <label class="field-label" for="signupUsername">Choose a username</label><input id="signupUsername" class="text-input" type="text" autocomplete="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="3–24 letters, numbers, or _" required />
+          <label class="field-label auth-password-label" for="signupPin">Choose a 6-digit PIN</label><input id="signupPin" class="text-input" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" maxlength="12" pattern="[0-9]{6,12}" placeholder="Numbers only" required />
+          <div class="field-label icon-label">Choose your profile icon</div><div class="profile-icon-choices" id="profileIconChoices" role="group" aria-label="Choose profile icon"></div>
+          <button class="save-btn auth-submit" id="signupSubmitBtn" type="submit">Create profile</button>
+        </div>
       </form>
       <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
       <p class="auth-footnote">Your profile is protected by a password. Choose a PIN you don’t use elsewhere.</p>
@@ -55,23 +64,81 @@
     <div class="offline-status" id="offlineStatus" role="status" aria-live="polite" hidden></div>
     <aside class="sidebar">
       <div class="sidebar-brand-row"><a class="brand" href="#today" aria-label="Sunshine home"><span class="sunshine-mark" aria-hidden="true"></span><span>Sunshine</span></a><div class="today-date" id="topDate"></div><div class="sidebar-utilities"><button class="menu-toggle search-toggle" id="searchToggle" type="button" aria-label="Search tasks" aria-expanded="false" aria-controls="searchPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><button class="menu-toggle install-toggle" id="installApp" type="button" aria-label="Install Sunshine" title="Install Sunshine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v4h14v-4"></path></svg></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="appDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div><div class="search-panel" id="searchPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="taskSearch" type="search" placeholder="Search tasks and categories" aria-label="Search tasks and categories"><button id="clearSearch" type="button" aria-label="Clear search">×</button></div></div>
-      <div class="side-label">WORKSPACE</div>
-      <nav class="nav-list" aria-label="Task sections">
+      <div class="side-label" id="sidebarSectionLabel">WORKSPACE</div>
+      <nav class="nav-list" id="taskSidebarNav" aria-label="Task sections">
         <button class="nav-item active nav-important" data-view="important" aria-pressed="true"><span class="nav-color-bar"></span><span>Important</span><span class="nav-count" id="importantCount">0</span></button>
         <button class="nav-item nav-general" data-view="general" aria-pressed="false"><span class="nav-color-bar"></span><span>General</span><span class="nav-count" id="generalCount">0</span></button>
         <button class="nav-item nav-completed" data-view="completed" aria-pressed="false"><span class="nav-color-bar"></span><span>Completed</span><span class="nav-count" id="completedCount">0</span></button>
+      </nav>
+      <nav class="nav-list" id="adminSidebarNav" aria-label="Admin sections" hidden>
+        <a class="nav-item active" href="#adminUsersSection"><span class="nav-color-bar nav-admin-bar"></span><span>Users &amp; resets</span></a>
+        <a class="nav-item" href="#adminSettingsSection"><span class="nav-color-bar nav-admin-bar"></span><span>App controls</span></a>
       </nav>
       <div class="sidebar-bottom"><div class="quote-mark">“</div><p class="quote-cycling" id="sidebarQuote">Small steps still move the day forward.</p><span id="sidebarQuoteSource">DAYLIGHT NOTE</span></div>
     </aside>
     <main class="main-content">
       <nav class="mobile-nav" id="mobileSectionNav" aria-label="Task sections"><button class="mobile-nav-item active nav-important" data-view="important" aria-pressed="true"><span class="nav-color-bar"></span><span>Important</span><span data-view-count="important">0</span></button><button class="mobile-nav-item nav-general" data-view="general" aria-pressed="false"><span class="nav-color-bar"></span><span>General</span><span data-view-count="general">0</span></button><button class="mobile-nav-item nav-completed" data-view="completed" aria-pressed="false"><span class="nav-color-bar"></span><span>Completed</span><span data-view-count="completed">0</span></button></nav>
-      <div class="content-wrap">
+      <div class="content-wrap" id="userWorkspace">
+        <div class="announcement-banner" id="announcementBanner" role="region" aria-label="Announcement" hidden>
+          <p class="announcement-banner-text" id="announcementBannerText"></p>
+          <button class="announcement-dismiss" id="dismissAnnouncement" type="button" aria-label="Dismiss announcement">×</button>
+        </div>
         <section class="welcome-row"><div><div class="date-line" id="greeting">Sunday, December 13</div><h1 id="pageTitle">Good morning, Parth<span class="wave">✳</span></h1><p class="subtitle" id="pageSubtitle">Here’s what you have on your plate today.</p></div><div class="progress-card"><div class="progress-copy"><span>DAILY PROGRESS</span><strong id="progressLabel">0 of 0 done</strong></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div></section>
         <section class="task-section"><div class="section-heading"><div><h2 id="sectionTitle">Your tasks</h2><span id="sectionHint">A clear mind starts here.</span></div><div class="section-tools"><div class="category-filter-control"><button class="filter-toggle calendar-toggle" id="calendarToggle" type="button" aria-label="Show all active tasks" aria-pressed="false" title="Show all active tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="1.25" fill="currentColor" stroke="none"></circle><path d="M9 6h12"></path><circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"></circle><path d="M9 12h12"></path><circle cx="5" cy="18" r="1.25" fill="currentColor" stroke="none"></circle><path d="M9 18h12"></path></svg></button><button class="filter-toggle" id="filterToggle" type="button" aria-label="Filter by category" aria-expanded="false" aria-controls="categoryFilterPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"></path></svg></button><div class="category-filter-panel" id="categoryFilterPanel" hidden><label for="categoryFilter">Filter category</label><select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select></div></div><button class="clear-completed-btn" id="clearCompleted" type="button" hidden>Clear All</button></div></div>
           <div class="task-list" id="taskList"></div>
           <div class="empty-state" id="emptyState" hidden><div class="empty-illustration"><span>✓</span></div><h3 id="emptyTitle">Nothing on your list yet</h3><p id="emptyText">Enjoy the breathing room, or add a task to get started.</p></div>
         </section>
         <div class="bottom-note"><span class="sparkle">✳</span><span class="quote-cycling" id="bottomQuote">Small steps still move the day forward.</span></div>
+      </div>
+      <div class="content-wrap admin-console" id="adminConsole" hidden>
+        <header class="admin-console-header">
+          <div>
+            <h1>Admin Console</h1>
+            <p class="subtitle">Manage user accounts, PIN resets, and core Sunshine controls. Private user tasks stay hidden.</p>
+          </div>
+          <button class="save-btn admin-refresh-btn" id="adminRefreshBtn" type="button">Refresh</button>
+        </header>
+        <section class="admin-stats-bar" aria-label="App overview">
+          <div class="admin-stat-item"><span>Users</span><strong id="statTotalUsers">—</strong></div>
+          <div class="admin-stat-item"><span>Reset requests</span><strong id="statPendingResets">—</strong></div>
+          <div class="admin-stat-item"><span>Push devices</span><strong id="statPushDevices">—</strong></div>
+          <div class="admin-stat-item"><span>Reminder job</span><strong id="statCronStatus">—</strong></div>
+        </section>
+        <section class="admin-section" id="adminUsersSection">
+          <div class="section-heading">
+            <div><h2>User profiles</h2><span>Reset forgotten PINs or remove accounts. Task lists cannot be viewed here.</span></div>
+            <button class="save-btn" id="adminAddUserBtn" type="button">Add user</button>
+          </div>
+          <div class="admin-user-list" id="adminUserList"></div>
+        </section>
+        <section class="admin-section" id="adminSettingsSection">
+          <div class="section-heading">
+            <div><h2>App functionality</h2><span>Changes apply across Sunshine for all users.</span></div>
+          </div>
+          <div class="admin-control-list">
+            <label class="admin-control-row" for="settingAllowSignups">
+              <span><strong>Allow new user signups</strong><small>Let new people create profiles from the sign-in screen.</small></span>
+              <span class="switch"><input id="settingAllowSignups" type="checkbox" checked><span class="slider"></span></span>
+            </label>
+            <label class="admin-control-row" for="settingVoiceEntry">
+              <span><strong>Voice task entry</strong><small>Show the microphone button inside the task composer.</small></span>
+              <span class="switch"><input id="settingVoiceEntry" type="checkbox" checked><span class="slider"></span></span>
+            </label>
+            <label class="admin-control-row" for="settingReminders">
+              <span><strong>Task reminders</strong><small>Enable reminder toggles, snoozing, and reminder alerts for users.</small></span>
+              <span class="switch"><input id="settingReminders" type="checkbox" checked><span class="slider"></span></span>
+            </label>
+            <div class="admin-announcement-control">
+              <label class="field-label" for="settingAnnouncement">Global announcement banner</label>
+              <div class="display-name-row">
+                <input class="text-input" id="settingAnnouncement" maxlength="240" placeholder="Optional notice shown to signed-in users" />
+                <button class="save-btn" id="saveAnnouncementBtn" type="button">Save</button>
+                <button class="cancel-btn" id="clearAnnouncementBtn" type="button">Clear</button>
+              </div>
+              <p class="mode-note">Leave empty to hide the banner for users.</p>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -94,6 +161,10 @@
   <div class="modal-backdrop" id="deleteRepeatModal" hidden><section class="modal repeat-delete-modal" role="dialog" aria-modal="true" aria-labelledby="deleteRepeatTitle"><button class="close-modal" data-close aria-label="Close">×</button><div class="modal-eyebrow">REPEATING TASK</div><h2 id="deleteRepeatTitle">Delete this task?</h2><p class="modal-subtitle">Choose whether to remove just this occurrence or the entire series.</p><div class="repeat-delete-actions"><button class="cancel-btn" id="deleteRepeatOccurrence" type="button">This occurrence</button><button class="repeat-series-delete-btn" id="deleteRepeatSeries" type="button">Entire series</button><button class="cancel-btn" data-close type="button">Cancel</button></div></section></div>
 
   <div class="modal-backdrop" id="usersModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="usersTitle"><button class="close-modal" data-close aria-label="Close">×</button><div class="modal-eyebrow">ADMINISTRATION</div><h2 id="usersTitle">Manage profiles</h2><p class="modal-subtitle">Admin can view or remove profiles and their task lists.</p><div class="user-list" id="userList"></div><div class="modal-actions"><button type="button" class="cancel-btn" id="addProfile">Create a profile</button></div><p class="permission-note">Deleting a profile permanently deletes its tasks.</p></section></div>
+
+  <div class="modal-backdrop" id="adminResetPinModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="adminResetPinTitle"><button class="close-modal" data-close aria-label="Close">×</button><h2 id="adminResetPinTitle">Reset user PIN</h2><p class="modal-subtitle" id="adminResetPinSubtitle">Set a new 6–12 digit PIN for this profile.</p><form id="adminResetPinForm"><label class="field-label" for="adminResetPinInput">New 6–12 digit PIN</label><input class="text-input" id="adminResetPinInput" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" maxlength="12" pattern="[0-9]{6,12}" placeholder="Numbers only" required /><div class="modal-actions"><button type="button" class="cancel-btn" data-close>Cancel</button><button type="submit" class="save-btn" id="adminResetPinSubmit">Save new PIN</button></div></form></section></div>
+
+  <div class="modal-backdrop" id="adminCreateUserModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="adminCreateUserTitle"><button class="close-modal" data-close aria-label="Close">×</button><h2 id="adminCreateUserTitle">Add a user</h2><p class="modal-subtitle">Create a new profile with a username and 6–12 digit PIN.</p><form id="adminCreateUserForm"><label class="field-label" for="adminCreateUsername">Username</label><input class="text-input" id="adminCreateUsername" type="text" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="3–24 letters, numbers, or _" required /><label class="field-label auth-password-label" for="adminCreatePin">PIN</label><input class="text-input" id="adminCreatePin" type="password" inputmode="numeric" minlength="6" maxlength="12" pattern="[0-9]{6,12}" placeholder="6–12 digits" required /><div class="field-label icon-label">Profile icon</div><div class="profile-icon-choices" id="adminCreateIconChoices" role="group" aria-label="Choose user icon"></div><div class="modal-actions"><button type="button" class="cancel-btn" data-close>Cancel</button><button type="submit" class="save-btn" id="adminCreateUserSubmit">Create user</button></div></form></section></div>
 
   <div class="modal-backdrop" id="passwordModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="passwordTitle"><button class="close-modal" data-close aria-label="Close">×</button><div class="modal-eyebrow">ACCOUNT SECURITY</div><h2 id="passwordTitle">Change password</h2><p class="modal-subtitle" id="passwordHint">Choose a new password for this profile.</p><form id="passwordForm"><label class="field-label" for="newPassword">New password or PIN</label><input class="text-input" id="newPassword" type="password" autocomplete="new-password" required /><div class="modal-actions"><button type="button" class="cancel-btn" data-close>Cancel</button><button type="submit" class="save-btn">Update password</button></div></form></section></div>
   <div class="modal-backdrop" id="installHelpModal" hidden><section class="modal install-help-modal" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle"><button class="close-modal" data-close aria-label="Close">×</button><div class="modal-eyebrow">SUNSHINE INSTALL</div><h2 id="installHelpTitle">Install Sunshine</h2><p class="modal-subtitle" id="installHelpText">Open this page in Google Chrome to install Sunshine.</p></section></div>\n  <div class="modal-backdrop" id="snoozeChoiceModal" hidden><section class="modal snooze-choice-modal" role="dialog" aria-modal="true" aria-labelledby="snoozeTitle"><button class="close-modal" data-close aria-label="Close">×</button><div class="modal-eyebrow">REMINDER</div><h2 id="snoozeTitle">Snooze this reminder</h2><p class="modal-subtitle">Choose a time for Sunshine to remind you again.</p><div class="snooze-options"><button class="text-button" type="button" data-snooze-minutes="30">In 30 minutes</button><button class="text-button" type="button" data-snooze-minutes="60">In 1 hour</button></div><div class="snooze-custom-row"><span>In</span><input class="text-input snooze-minutes-input" id="snoozeCustomMinutes" type="number" inputmode="numeric" min="1" max="10080" step="1" placeholder="" aria-label="Custom snooze time in minutes"><span>minutes</span><button class="save-btn snooze-custom-button" id="snoozeCustomButton" type="button">Snooze</button></div></section></div>\n  <div class="toast" id="toast" role="status"></div>
