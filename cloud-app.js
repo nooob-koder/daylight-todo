@@ -13,7 +13,35 @@
   const html = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const localKey = 'daylight.appearance';
     const startupParams=new URLSearchParams(location.search);
-  let db=null, supabaseConfig={url:'',publishableKey:''}, authUser=null, currentProfile=null, profiles=[], selectedProfileId=null, tasks=[], view='important', editingId=null, voiceDraft=null, recognition=null, notificationWorker=null, toastTimer=null, autoThemeTimer=null, tabTransitionTimer=null, signupIcon=iconChoices[0], adminCreateIcon=iconChoices[0], remindersInFlight=new Set(), pushSubscriptionActive=false, swipeGesture=null, searchQuery='', categoryFilter='', showAllActiveTasks=false, collapsedDateGroups=new Set(), taskShortcutPending=['new-task','new-task-voice'].includes(startupParams.get('action')), voiceShortcutPending=startupParams.get('action')==='new-task-voice', deferredInstallPrompt=null, pendingSnoozeTask=null, pendingSnoozeTasks=[], appSettings={allow_signups:true,voice_entry_enabled:true,reminders_enabled:true,announcement_text:''}, passwordResetRequests=[], adminResetTarget=null, swRegistration=null, pendingSwWorker=null, swUpdateDismissed=false, lastSwCheckAt=0;
+  let db=null, supabaseConfig={url:'',publishableKey:''}, authUser=null, currentProfile=null, profiles=[], selectedProfileId=null, tasks=[], view='important', editingId=null, voiceDraft=null, recognition=null, notificationWorker=null, toastTimer=null, autoThemeTimer=null, tabTransitionTimer=null, signupIcon=iconChoices[0], adminCreateIcon=iconChoices[0], remindersInFlight=new Set(), pushSubscriptionActive=false, swipeGesture=null, searchQuery='', categoryFilter='', showAllActiveTasks=false, collapsedDateGroups=new Set(), taskShortcutPending=['new-task','new-task-voice'].includes(startupParams.get('action')), voiceShortcutPending=startupParams.get('action')==='new-task-voice', deferredInstallPrompt=null, pendingSnoozeTask=null, pendingSnoozeTasks=[], appSettings={allow_signups:true,voice_entry_enabled:true,reminders_enabled:true,announcement_text:''}, passwordResetRequests=[], adminResetTarget=null, swRegistration=null, pendingSwWorker=null, swUpdateDismissed=false, lastSwCheckAt=0, pendingRememberLogin=false, addingAccountMode=false;
+  const deviceSessionsKey='sunshine.device-sessions';
+  function loadDeviceSessions(){try{const list=JSON.parse(localStorage.getItem(deviceSessionsKey)||'[]');return Array.isArray(list)?list.filter(item=>item&&item.id&&item.refresh_token):[]}catch{return[]}}
+  function saveDeviceSessions(list){try{localStorage.setItem(deviceSessionsKey,JSON.stringify(list||[]))}catch{}}
+  function upsertDeviceSession(profile,session){
+    if(!profile?.id||!session?.refresh_token)return;
+    const list=loadDeviceSessions().filter(item=>item.id!==profile.id);
+    list.unshift({id:profile.id,username:profile.username,display_name:profile.display_name||profile.username,icon:profileIconFor(profile),role:profile.role,access_token:session.access_token||'',refresh_token:session.refresh_token,updated_at:Date.now()});
+    saveDeviceSessions(list);
+  }
+  function removeDeviceSession(profileId){if(!profileId)return;saveDeviceSessions(loadDeviceSessions().filter(item=>item.id!==profileId))}
+  function updateDeviceSessionTokens(session){
+    if(!session?.user?.id||!session?.refresh_token)return;
+    const list=loadDeviceSessions(),index=list.findIndex(item=>item.id===session.user.id);
+    if(index<0)return;
+    list[index]={...list[index],access_token:session.access_token||list[index].access_token,refresh_token:session.refresh_token,updated_at:Date.now()};
+    saveDeviceSessions(list);
+  }
+  async function syncActiveDeviceSession(){
+    if(!db||!currentProfile?.id)return;
+    if(!loadDeviceSessions().some(item=>item.id===currentProfile.id))return;
+    const {data}=await db.auth.getSession();
+    if(data?.session)upsertDeviceSession(currentProfile,data.session);
+  }
+  async function rememberCurrentProfileOnDevice(){
+    if(!db||!currentProfile?.id)return;
+    const {data}=await db.auth.getSession();
+    if(data?.session)upsertDeviceSession(currentProfile,data.session);
+  }
   const isAdminProfile=()=>currentProfile?.role==='admin';
 
 const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
@@ -38,7 +66,7 @@ const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
 
   function setStatus(message, isError=false){const node=$('#authStatus');node.textContent=message;node.classList.toggle('error',isError)}
   function syncSignupAvailability(){const allowed=appSettings.allow_signups!==false;$('#signupPausedNote').hidden=allowed;$('#signupFields').hidden=!allowed}
-  function showAuth(mode='login'){ $('#authGate').hidden=false;$('#appShell').hidden=true;$('#floatingActions').hidden=true;$('#loginForm').hidden=mode!=='login';$('#signupForm').hidden=mode!=='signup';$('#forgotForm').hidden=mode!=='forgot';$('.auth-tabs').hidden=mode==='forgot';$('#loginTab').classList.toggle('active',mode==='login');$('#signupTab').classList.toggle('active',mode==='signup');$('#authHeading').textContent=mode==='login'?'Welcome back':mode==='signup'?'Create your profile':'Reset your PIN';$('#authCopy').textContent=mode==='login'?'Sign in to open your personal task list.':mode==='signup'?'Choose a username, PIN, and profile icon.':'Enter your username to send a reset request to Admin.';if(mode==='signup')syncSignupAvailability();setStatus(''); }
+  function showAuth(mode='login'){ $('#authGate').hidden=false;$('#appShell').hidden=true;$('#floatingActions').hidden=true;$('#loginForm').hidden=mode!=='login';$('#signupForm').hidden=mode!=='signup';$('#forgotForm').hidden=mode!=='forgot';$('.auth-tabs').hidden=mode==='forgot';$('#loginTab').classList.toggle('active',mode==='login');$('#signupTab').classList.toggle('active',mode==='signup');$('#authHeading').textContent=mode==='login'?(addingAccountMode?'Add another account':'Welcome back'):mode==='signup'?'Create your profile':'Reset your PIN';$('#authCopy').textContent=mode==='login'?(addingAccountMode?'Sign in to switch profiles easily on this device.':'Sign in to open your personal task list.'):mode==='signup'?'Choose a username, PIN, and profile icon.':'Enter your username to send a reset request to Admin.';if(mode==='login'){const remember=$('#loginRemember');if(remember)remember.checked=addingAccountMode;const cancelRow=$('#cancelAddAccountRow');if(cancelRow)cancelRow.hidden=!addingAccountMode}if(mode==='signup')syncSignupAvailability();setStatus(''); }
   function usernameEmail(username){return `${username.trim().toLowerCase()}@daylight-todo-nooob-koder.vercel.app`}
   function legacyUsernameEmail(username){return `${username.trim().toLowerCase()}@users.example.com`}
   function usernameError(username){return /^[A-Za-z0-9_]{3,24}$/.test(username)?'':'Use 3–24 letters, numbers, or underscores for your username.'}
@@ -141,9 +169,10 @@ const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
     button.disabled=false;
     if(error){console.error(error);showToast('Could not update your profile icon.');return}
     currentProfile.icon=icon;
+    syncActiveDeviceSession();
     renderProfileControls();render();renderProfileIconSettings();showToast('Profile icon updated.');
   }
-  async function saveDisplayName(){const value=$('#displayName').value.trim();if(!value||value.length>40){showToast('Enter a name between 1 and 40 characters.');return}currentProfile.display_name=value;profiles=profiles.map(profile=>profile.id===currentProfile.id?{...profile,display_name:value}:profile);await offlinePut(profileCacheKey(currentProfile.id),'profile',currentProfile);renderProfileControls();render();if(navigator.onLine){const {error}=await db.from('profiles').update({display_name:value}).eq('id',currentProfile.id);if(!error){showToast('Display name updated.');return}console.warn('Display name change queued.',error)}await enqueueChange({type:'profile-name',user_id:currentProfile.id,display_name:value});showToast('Name saved here · syncs when online')}
+  async function saveDisplayName(){const value=$('#displayName').value.trim();if(!value||value.length>40){showToast('Enter a name between 1 and 40 characters.');return}currentProfile.display_name=value;profiles=profiles.map(profile=>profile.id===currentProfile.id?{...profile,display_name:value}:profile);await offlinePut(profileCacheKey(currentProfile.id),'profile',currentProfile);syncActiveDeviceSession();renderProfileControls();render();if(navigator.onLine){const {error}=await db.from('profiles').update({display_name:value}).eq('id',currentProfile.id);if(!error){showToast('Display name updated.');return}console.warn('Display name change queued.',error)}await enqueueChange({type:'profile-name',user_id:currentProfile.id,display_name:value});showToast('Name saved here · syncs when online')}
   function syncScheduleLabels(){const date=$('#taskDate').value,time=$('#taskTime').value;$('#datePickerLabel').textContent=date?formatDate(date,{month:'short',day:'numeric'}):'Date';$('#timePickerLabel').textContent=time?timeLabel(time):'Time';$('#datePickerToggle').setAttribute('aria-label',date?`Change date, ${formatDate(date,{weekday:'long',month:'long',day:'numeric'})}`:'Choose date');$('#timePickerToggle').setAttribute('aria-label',time?`Change time, ${timeLabel(time)}`:'Choose time')}
   function openNativePicker(inputId){const input=$(`#${inputId}`);input.hidden=false;input.focus();try{if(input.showPicker)input.showPicker();else input.click()}catch{input.click()}}
     function isInstalledApp(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
@@ -274,10 +303,64 @@ async function loadProfiles(){if(navigator.onLine){const {data,error}=await db.f
     const pushSection=$('.drawer-push-section');if(pushSection)pushSection.hidden=!appSettings.reminders_enabled;
   }
   async function enterApp(user){
-    hideStartupSplash();authUser=user;try{currentProfile=await ensureProfile(user);await loadAppSettings();const admin=isAdminProfile();$('#authGate').hidden=true;$('#appShell').hidden=false;$('#userWorkspace').hidden=admin;$('#adminConsole').hidden=!admin;$('#taskSidebarNav').hidden=admin;$('#adminSidebarNav').hidden=!admin;$('#sidebarSectionLabel').textContent=admin?'ADMINISTRATION':'WORKSPACE';$('#mobileSectionNav').hidden=admin;$('#searchToggle').hidden=admin;$('#floatingActions').hidden=admin;$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderProfileControls();if(admin){selectedProfileId=null;tasks=[];await renderAdminConsole();return}if(navigator.onLine)await migrateLocalTasks(currentProfile);await loadProfiles();selectedProfileId=currentProfile.id;initFloatingActions();applyAppSettingsToUI();await loadTasks();showSwipeDemo();openPendingTaskShortcut();await handleNotificationLaunch();await refreshPushState();if(appSettings.reminders_enabled&&!pushSubscriptionActive&&!pendingSwWorker)showToast('Enable Background Reminders from Settings for reliable notifications');checkReminders();if(navigator.onLine)syncPendingChanges();}
-    catch(error){console.error(error);$('#appShell').hidden=true;$('#authGate').hidden=false;setStatus(error.message||'Could not load your profile. Check the Supabase setup.',true)}
+    hideStartupSplash();authUser=user;try{currentProfile=await ensureProfile(user);addingAccountMode=false;if(pendingRememberLogin){pendingRememberLogin=false;await rememberCurrentProfileOnDevice()}else await syncActiveDeviceSession();await loadAppSettings();const admin=isAdminProfile();$('#authGate').hidden=true;$('#appShell').hidden=false;$('#userWorkspace').hidden=admin;$('#adminConsole').hidden=!admin;$('#taskSidebarNav').hidden=admin;$('#adminSidebarNav').hidden=!admin;$('#sidebarSectionLabel').textContent=admin?'ADMINISTRATION':'WORKSPACE';$('#mobileSectionNav').hidden=admin;$('#searchToggle').hidden=admin;$('#floatingActions').hidden=admin;$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderProfileControls();if(admin){selectedProfileId=null;tasks=[];await renderAdminConsole();return}if(navigator.onLine)await migrateLocalTasks(currentProfile);await loadProfiles();selectedProfileId=currentProfile.id;initFloatingActions();applyAppSettingsToUI();await loadTasks();showSwipeDemo();openPendingTaskShortcut();await handleNotificationLaunch();await refreshPushState();if(appSettings.reminders_enabled&&!pushSubscriptionActive&&!pendingSwWorker)showToast('Enable Background Reminders from Settings for reliable notifications');checkReminders();if(navigator.onLine)syncPendingChanges();}
+    catch(error){pendingRememberLogin=false;console.error(error);$('#appShell').hidden=true;$('#authGate').hidden=false;setStatus(error.message||'Could not load your profile. Check the Supabase setup.',true)}
   }
-function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfileIcon').textContent=profileIconFor(currentProfile);$('#drawerProfileName').textContent=profileName(currentProfile);const adminActions=$('.drawer-admin-actions');if(adminActions)adminActions.hidden=true;const floatSection=$('#floatingMotionToggle')?.closest('.appearance-section');if(floatSection)floatSection.hidden=isAdmin;const snoozeAction=$('[data-drawer-action="snooze"]');if(snoozeAction)snoozeAction.hidden=isAdmin||!appSettings.reminders_enabled;const pushSection=$('.drawer-push-section');if(pushSection)pushSection.hidden=isAdmin||!appSettings.reminders_enabled;$('#floatingProfileIcon').textContent=profileIconFor(currentProfile);$('#floatingProfileIcon').style.transform='';$('#displayName').value=currentProfile.display_name||currentProfile.username;}
+function renderDeviceAccountMenu(){
+  const menu=$('#drawerAccountMenu');if(!menu)return;
+  const others=loadDeviceSessions().filter(item=>item.id!==currentProfile?.id);
+  const rows=others.map(item=>`<div class="drawer-account-row"><button type="button" class="drawer-account-switch" data-switch-device-account="${html(item.id)}"><span class="drawer-account-avatar" aria-hidden="true">${html(profileIconFor(item))}</span><span class="drawer-account-copy"><strong>${html(profileName(item))}${item.role==='admin'?'<span class="drawer-account-role">Admin</span>':''}</strong><small>@${html(item.username)}</small></span></button><button type="button" class="drawer-account-remove" data-remove-device-account="${html(item.id)}" aria-label="Remove ${html(profileName(item))} from this device">×</button></div>`).join('');
+  const addBtn=`<button type="button" class="drawer-account-add" id="addDeviceAccountBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add another account</span></button>`;
+  menu.innerHTML=rows+addBtn;
+}
+function toggleAccountMenu(forceOpen=null){
+  const menu=$('#drawerAccountMenu'),toggle=$('#drawerProfileToggle');
+  if(!menu||!toggle)return;
+  const next=forceOpen===null?menu.hidden:!!forceOpen;
+  if(next)renderDeviceAccountMenu();
+  menu.hidden=!next;
+  toggle.setAttribute('aria-expanded',String(next));
+}
+async function switchDeviceAccount(targetId){
+  const target=loadDeviceSessions().find(item=>item.id===targetId);
+  if(!target||!db)return;
+  await syncActiveDeviceSession();
+  const {data,error}=await db.auth.setSession({access_token:target.access_token,refresh_token:target.refresh_token});
+  if(error||!data?.session){
+    removeDeviceSession(target.id);
+    renderDeviceAccountMenu();
+    toggleAccountMenu(false);
+    await closeAppDrawer();
+    addingAccountMode=false;
+    tasks=[];selectedProfileId=null;currentProfile=null;authUser=null;
+    $('#adminConsole').hidden=true;$('#userWorkspace').hidden=false;
+    showAuth('login');
+    $('#loginUsername').value=target.username||'';
+    $('#loginPassword').value='';
+    const remember=$('#loginRemember');if(remember)remember.checked=true;
+    setStatus(`Session expired for @${target.username}. Enter your PIN to sign in again.`,true);
+    $('#loginPassword').focus();
+    return;
+  }
+  upsertDeviceSession(target,data.session);
+  tasks=[];searchQuery='';categoryFilter='';showAllActiveTasks=false;collapsedDateGroups.clear();
+  toggleAccountMenu(false);
+  await closeAppDrawer();
+  await enterApp(data.session.user);
+  showToast(`Switched to ${profileName(currentProfile)}`);
+}
+async function startAddAnotherAccount(){
+  await rememberCurrentProfileOnDevice();
+  toggleAccountMenu(false);
+  await closeAppDrawer();
+  addingAccountMode=true;
+  authUser=null;currentProfile=null;selectedProfileId=null;profiles=[];tasks=[];passwordResetRequests=[];adminResetTarget=null;
+  $('#adminConsole').hidden=true;$('#userWorkspace').hidden=false;
+  $('#loginUsername').value='';$('#loginPassword').value='';
+  showAuth('login');
+  $('#loginUsername').focus();
+}
+function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfileIcon').textContent=profileIconFor(currentProfile);$('#drawerProfileName').textContent=profileName(currentProfile);renderDeviceAccountMenu();const adminActions=$('.drawer-admin-actions');if(adminActions)adminActions.hidden=true;const floatSection=$('#floatingMotionToggle')?.closest('.appearance-section');if(floatSection)floatSection.hidden=isAdmin;const snoozeAction=$('[data-drawer-action="snooze"]');if(snoozeAction)snoozeAction.hidden=isAdmin||!appSettings.reminders_enabled;const pushSection=$('.drawer-push-section');if(pushSection)pushSection.hidden=isAdmin||!appSettings.reminders_enabled;$('#floatingProfileIcon').textContent=profileIconFor(currentProfile);$('#floatingProfileIcon').style.transform='';$('#displayName').value=currentProfile.display_name||currentProfile.username;}
   function categoryKey(value){return String(value||'General').trim().toLocaleLowerCase()||'general'}
   function collapseRepeatSeries(rows){
     const groups=new Map(),ordinary=[];
@@ -569,7 +652,7 @@ async function boot(){
     renderIconChoiceGrid($('#profileIconChoices'),signupIcon,icon=>{signupIcon=icon});
     renderIconChoiceGrid($('#adminCreateIconChoices'),adminCreateIcon,icon=>{adminCreateIcon=icon});
     setupServiceWorkerUpdates();setOfflineIndicator();applyAppearance();$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
-    try{const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw new Error('Add the Supabase URL and publishable key to the Vercel project settings.');const config=await response.json();if(!config.url||!config.publishableKey)throw new Error('Supabase project settings are missing.');if(!window.supabase?.createClient)throw new Error('Could not load the Supabase client. Check your internet connection.');supabaseConfig={url:config.url,publishableKey:config.publishableKey};db=window.supabase.createClient(config.url,config.publishableKey);await loadAppSettings();const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await enterApp(data.session.user);else{hideStartupSplash();showAuth('login');if(sessionStorage.getItem('sunshine.session-ended')){sessionStorage.removeItem('sunshine.session-ended');showToast('You have been logged out, kindly login in again')}}}
+    try{const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw new Error('Add the Supabase URL and publishable key to the Vercel project settings.');const config=await response.json();if(!config.url||!config.publishableKey)throw new Error('Supabase project settings are missing.');if(!window.supabase?.createClient)throw new Error('Could not load the Supabase client. Check your internet connection.');supabaseConfig={url:config.url,publishableKey:config.publishableKey};db=window.supabase.createClient(config.url,config.publishableKey);db.auth.onAuthStateChange((event,session)=>{if((event==='TOKEN_REFRESHED'||event==='SIGNED_IN')&&session)updateDeviceSessionTokens(session)});await loadAppSettings();const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await enterApp(data.session.user);else{hideStartupSplash();showAuth('login');if(sessionStorage.getItem('sunshine.session-ended')){sessionStorage.removeItem('sunshine.session-ended');showToast('You have been logged out, kindly login in again')}}}
     catch(error){console.error(error);showConfigMessage(error.message)}
   }
   function hideStartupSplash(){const splash=$('#startupSplash');if(splash){splash.classList.add('splash-exit');setTimeout(()=>{splash.hidden=true},220)}}
@@ -589,12 +672,27 @@ async function boot(){
     $('#forgotUsername').value='';
     setStatus('Reset request sent. Ask Admin to set a new PIN for your profile, then sign in here.');
   });
-  $('#loginForm').addEventListener('submit',async event=>{event.preventDefault();if(!db)return;const username=$('#loginUsername').value.trim(),password=$('#loginPassword').value;if(usernameError(username)){setStatus(usernameError(username),true);return}setStatus('Signing in…');let {data,error}=await db.auth.signInWithPassword({email:usernameEmail(username),password});if(error&&/invalid login credentials/i.test(error.message)){const legacy=await db.auth.signInWithPassword({email:legacyUsernameEmail(username),password});data=legacy.data;error=legacy.error}if(error){setStatus(error.message.toLowerCase().includes('email_provider_disabled')?'Email/password sign-in is disabled in Supabase Auth settings.':'That username and password did not match.',true);return}await enterApp(data.user)});
-  $('#signupForm').addEventListener('submit',async event=>{event.preventDefault();if(!db)return;await loadAppSettings();if(appSettings.allow_signups===false){syncSignupAvailability();setStatus('New profile registration is currently paused by Admin.',true);return}const username=$('#signupUsername').value.trim(),pin=$('#signupPin').value;if(usernameError(username)){setStatus(usernameError(username),true);return}if(username.toLowerCase()==='admin'){setStatus('Admin is reserved for the administrator profile.',true);return}if(!/^\d{6,12}$/.test(pin)){setStatus('Choose a numeric PIN with 6–12 digits.',true);return}setStatus('Creating your profile…');const {data,error}=await db.auth.signUp({email:usernameEmail(username),password:pin,options:{data:{username,icon:signupIcon}}});if(error){const message=error.message.toLowerCase();const status=message.includes('email_provider_disabled')||message.includes('email signups are disabled')?'Email/password sign-in is disabled in Supabase. Ask Admin to enable the Email provider in Auth settings.':message.includes('already')?'That username is already taken.':message.includes('password')?'That PIN does not meet the password rules. Choose 6–12 digits.':'Could not create the profile: '+error.message;setStatus(status,true);console.error(error);return}if(!data.session){setStatus('Profile created, but email confirmation is still on. Turn off email confirmation in Supabase Auth, then sign in.',true);return}const inserted=await db.from('profiles').insert({id:data.user.id,username,display_name:username,icon:signupIcon,role:'user'});if(inserted.error){setStatus('Account created, but profile setup failed. Ask Admin to check the database setup.',true);console.error(inserted.error);return}await enterApp(data.user)});
-  $('#signOut').onclick=async()=>{await closeAppDrawer();sessionStorage.setItem('sunshine.session-ended','1');await db.auth.signOut();authUser=null;currentProfile=null;selectedProfileId=null;profiles=[];tasks=[];passwordResetRequests=[];adminResetTarget=null;$('#adminConsole').hidden=true;$('#userWorkspace').hidden=false;await loadAppSettings();showAuth('login')};
+  $('#loginForm').addEventListener('submit',async event=>{event.preventDefault();if(!db)return;const username=$('#loginUsername').value.trim(),password=$('#loginPassword').value;if(usernameError(username)){setStatus(usernameError(username),true);return}pendingRememberLogin=!!$('#loginRemember')?.checked;setStatus('Signing in…');let {data,error}=await db.auth.signInWithPassword({email:usernameEmail(username),password});if(error&&/invalid login credentials/i.test(error.message)){const legacy=await db.auth.signInWithPassword({email:legacyUsernameEmail(username),password});data=legacy.data;error=legacy.error}if(error){pendingRememberLogin=false;setStatus(error.message.toLowerCase().includes('email_provider_disabled')?'Email/password sign-in is disabled in Supabase Auth settings.':'That username and password did not match.',true);return}await enterApp(data.user)});
+  $('#cancelAddAccountBtn').onclick=async()=>{if(!db)return;addingAccountMode=false;const {data}=await db.auth.getSession();if(data?.session)await enterApp(data.session.user);else showAuth('login')};
+  $('#signupForm').addEventListener('submit',async event=>{event.preventDefault();if(!db)return;await loadAppSettings();if(appSettings.allow_signups===false){syncSignupAvailability();setStatus('New profile registration is currently paused by Admin.',true);return}const username=$('#signupUsername').value.trim(),pin=$('#signupPin').value;if(usernameError(username)){setStatus(usernameError(username),true);return}if(username.toLowerCase()==='admin'){setStatus('Admin is reserved for the administrator profile.',true);return}if(!/^\d{6,12}$/.test(pin)){setStatus('Choose a numeric PIN with 6–12 digits.',true);return}pendingRememberLogin=addingAccountMode;setStatus('Creating your profile…');const {data,error}=await db.auth.signUp({email:usernameEmail(username),password:pin,options:{data:{username,icon:signupIcon}}});if(error){pendingRememberLogin=false;const message=error.message.toLowerCase();const status=message.includes('email_provider_disabled')||message.includes('email signups are disabled')?'Email/password sign-in is disabled in Supabase. Ask Admin to enable the Email provider in Auth settings.':message.includes('already')?'That username is already taken.':message.includes('password')?'That PIN does not meet the password rules. Choose 6–12 digits.':'Could not create the profile: '+error.message;setStatus(status,true);console.error(error);return}if(!data.session){pendingRememberLogin=false;setStatus('Profile created, but email confirmation is still on. Turn off email confirmation in Supabase Auth, then sign in.',true);return}const inserted=await db.from('profiles').insert({id:data.user.id,username,display_name:username,icon:signupIcon,role:'user'});if(inserted.error){pendingRememberLogin=false;setStatus('Account created, but profile setup failed. Ask Admin to check the database setup.',true);console.error(inserted.error);return}await enterApp(data.user)});
+  $('#signOut').onclick=async()=>{const leavingId=authUser?.id;toggleAccountMenu(false);await closeAppDrawer();sessionStorage.setItem('sunshine.session-ended','1');await db.auth.signOut();removeDeviceSession(leavingId);addingAccountMode=false;authUser=null;currentProfile=null;selectedProfileId=null;profiles=[];tasks=[];passwordResetRequests=[];adminResetTarget=null;$('#adminConsole').hidden=true;$('#userWorkspace').hidden=false;await loadAppSettings();showAuth('login')};
   let drawerCloseTimer=0,drawerClosePromise=null;
-  function openAppDrawer(){const drawer=$('#appDrawer'),scrim=$('#drawerScrim');refreshPushState();if(drawerCloseTimer)clearTimeout(drawerCloseTimer);drawerCloseTimer=0;drawerClosePromise=null;drawer.hidden=false;scrim.hidden=false;scrim.setAttribute('aria-hidden','false');drawer.classList.remove('is-closing');scrim.classList.remove('is-closing');document.body.classList.add('drawer-open');$('#menuToggle').setAttribute('aria-expanded','true');requestAnimationFrame(()=>{drawer.classList.add('is-open');scrim.classList.add('is-open')});drawer.querySelector('[data-drawer-action]')?.focus()}
-  function closeAppDrawer(){const drawer=$('#appDrawer'),scrim=$('#drawerScrim');if(!drawer||drawer.hidden)return Promise.resolve();if(drawerClosePromise)return drawerClosePromise;drawer.classList.remove('is-open');drawer.classList.add('is-closing');scrim.classList.remove('is-open');scrim.classList.add('is-closing');scrim.setAttribute('aria-hidden','true');document.body.classList.remove('drawer-open');$('#menuToggle').setAttribute('aria-expanded','false');drawerClosePromise=new Promise(resolve=>{drawerCloseTimer=setTimeout(()=>{drawer.hidden=true;scrim.hidden=true;drawer.classList.remove('is-closing');scrim.classList.remove('is-closing');drawerCloseTimer=0;drawerClosePromise=null;$('#menuToggle').focus();resolve()},260)});return drawerClosePromise}
+  function openAppDrawer(){const drawer=$('#appDrawer'),scrim=$('#drawerScrim');toggleAccountMenu(false);refreshPushState();if(drawerCloseTimer)clearTimeout(drawerCloseTimer);drawerCloseTimer=0;drawerClosePromise=null;drawer.hidden=false;scrim.hidden=false;scrim.setAttribute('aria-hidden','false');drawer.classList.remove('is-closing');scrim.classList.remove('is-closing');document.body.classList.add('drawer-open');$('#menuToggle').setAttribute('aria-expanded','true');requestAnimationFrame(()=>{drawer.classList.add('is-open');scrim.classList.add('is-open')});drawer.querySelector('[data-drawer-action]')?.focus()}
+  function closeAppDrawer(){const drawer=$('#appDrawer'),scrim=$('#drawerScrim');toggleAccountMenu(false);if(!drawer||drawer.hidden)return Promise.resolve();if(drawerClosePromise)return drawerClosePromise;drawer.classList.remove('is-open');drawer.classList.add('is-closing');scrim.classList.remove('is-open');scrim.classList.add('is-closing');scrim.setAttribute('aria-hidden','true');document.body.classList.remove('drawer-open');$('#menuToggle').setAttribute('aria-expanded','false');drawerClosePromise=new Promise(resolve=>{drawerCloseTimer=setTimeout(()=>{drawer.hidden=true;scrim.hidden=true;drawer.classList.remove('is-closing');scrim.classList.remove('is-closing');drawerCloseTimer=0;drawerClosePromise=null;$('#menuToggle').focus();resolve()},260)});return drawerClosePromise}
+  $('#drawerProfileToggle').onclick=()=>toggleAccountMenu();
+  $('#drawerAccountMenu').addEventListener('click',event=>{
+    if(event.target.closest('#addDeviceAccountBtn')){startAddAnotherAccount();return}
+    const switchBtn=event.target.closest('[data-switch-device-account]');
+    if(switchBtn){switchDeviceAccount(switchBtn.dataset.switchDeviceAccount);return}
+    const removeBtn=event.target.closest('[data-remove-device-account]');
+    if(removeBtn){
+      const id=removeBtn.dataset.removeDeviceAccount;
+      const target=loadDeviceSessions().find(item=>item.id===id);
+      removeDeviceSession(id);
+      renderDeviceAccountMenu();
+      if(target)showToast(`Removed @${target.username} from this device`);
+    }
+  });
   function closeAppMenu(){return closeAppDrawer()}
   async function openDrawerPopup(section){const popupIds={settings:'settingsPopup',appearance:'appearancePopup',snooze:'snoozePopup'},id=popupIds[section];if(!id)return;if(section==='settings'){refreshPushState();renderProfileIconSettings()}if(section==='snooze')renderSnoozedReminders();await closeAppDrawer();openModal($('#'+id),$('#'+id+' .close-modal'))}
   $('#menuToggle').onclick=()=>{const drawer=$('#appDrawer');if(drawer.hidden||drawer.classList.contains('is-closing'))openAppDrawer();else closeAppDrawer()};

@@ -1,5 +1,5 @@
-const CACHE_NAME='sunshine-shell-v60';
-const APP_FILES=['/','/index.html','/styles.css?v=57','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/add-voice.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
+const CACHE_NAME='sunshine-shell-v61';
+const APP_FILES=['/','/index.html','/styles.css?v=58','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/add-voice.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 self.addEventListener('install',event=>{

@@ -1100,7 +1100,32 @@ body.drawer-open{overflow:hidden}
 /* Forgot password, signup pause notice, announcement banner, and Admin Console */
 .auth-link-row{display:flex;justify-content:flex-end;margin-top:10px}
 .auth-link-center{justify-content:center;margin-top:14px}
+.auth-options-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.auth-remember-check{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;cursor:pointer;user-select:none}
+.auth-remember-check input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
 .auth-forgot-btn{font-size:12px;padding:4px 2px}
+.drawer-profile-toggle{min-width:0;width:100%;display:flex;align-items:center;gap:12px;padding:4px 8px 4px 4px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--ink);text-align:left;touch-action:manipulation;transition:background 160ms ease,border-color 160ms ease}
+.drawer-profile-toggle:hover,.drawer-profile-toggle:focus-visible,.drawer-profile-toggle[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent-line);outline:none}
+.drawer-profile-toggle strong{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:14px;font-weight:650}
+.drawer-profile-caret{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 180ms ease}
+.drawer-profile-toggle[aria-expanded="true"] .drawer-profile-caret{transform:rotate(180deg);stroke:var(--accent)}
+.drawer-account-menu{margin:0 16px 6px;padding:8px;border:1px solid var(--accent-line);border-radius:14px;background:var(--accent-soft);display:grid;gap:4px}
+.drawer-account-row{display:flex;align-items:center;gap:6px}
+.drawer-account-switch{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:left}
+.drawer-account-switch:hover,.drawer-account-switch:focus-visible{background:rgba(128,128,128,.12);outline:none}
+.drawer-account-avatar{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--white);border:1px solid var(--accent-line);font-size:16px}
+.drawer-account-copy{min-width:0;flex:1;display:grid;gap:1px}
+.drawer-account-copy strong{font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer-account-copy small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer-account-role{margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid var(--accent-line);font-size:10px;font-weight:600;color:var(--accent-dark)}
+.drawer-account-remove{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:16px;line-height:1}
+.drawer-account-remove:hover{background:rgba(180,83,72,.14);color:#b35348}
+.drawer-account-add{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:10px;background:transparent;color:var(--accent-dark);font-size:13px;font-weight:600;text-align:left}
+.drawer-account-add:hover,.drawer-account-add:focus-visible{background:rgba(128,128,128,.12);outline:none}
+.drawer-account-add svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme="dark"] .drawer-account-avatar{background:#090909}
+:root[data-theme="dark"] .drawer-account-role,:root[data-theme="dark"] .drawer-account-add{color:var(--ink)}
+@media(max-width:600px){.drawer-account-menu{margin:0 12px 6px}}
 .auth-paused-note{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--chip-surface);color:var(--muted);font-size:13px;line-height:1.55;text-align:center}
 .announcement-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 24px;padding:11px 14px;border:1px solid var(--accent-line);border-radius:10px;background:var(--accent-soft);color:var(--ink)}
 .announcement-banner-text{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}

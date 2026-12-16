@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=57" />
+  <link rel="stylesheet" href="/styles.css?v=58" />
 </head>
 <body>
   <section class="startup-splash" id="startupSplash" aria-live="polite"><img src="/icons/sunshine-app-192.png" alt=""><strong>Sunshine</strong><span class="splash-status">Opening your task space…</span></section>
@@ -39,8 +39,12 @@
       <form id="loginForm" class="auth-form">
         <label class="field-label" for="loginUsername">Username</label><input id="loginUsername" class="text-input" type="text" autocomplete="username" maxlength="24" placeholder="Your username" required />
         <label class="field-label auth-password-label" for="loginPassword">PIN</label><input id="loginPassword" class="text-input" type="password" autocomplete="current-password" placeholder="Enter your PIN" required />
-        <div class="auth-link-row"><button class="text-button auth-forgot-btn" id="forgotPasswordBtn" type="button">Forgot password?</button></div>
+        <div class="auth-options-row">
+          <label class="auth-remember-check" for="loginRemember"><input id="loginRemember" type="checkbox" /><span>Keep signed in on this device</span></label>
+          <button class="text-button auth-forgot-btn" id="forgotPasswordBtn" type="button">Forgot password?</button>
+        </div>
         <button class="save-btn auth-submit" type="submit">Sign in</button>
+        <div class="auth-link-row auth-link-center" id="cancelAddAccountRow" hidden><button class="text-button" id="cancelAddAccountBtn" type="button">Back to current profile</button></div>
       </form>
       <form id="forgotForm" class="auth-form" hidden>
         <label class="field-label" for="forgotUsername">Your username</label><input id="forgotUsername" class="text-input" type="text" autocomplete="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="3–24 letters, numbers, or _" required />
@@ -144,7 +148,8 @@
   </div>
   <div class="drawer-scrim" id="drawerScrim" hidden></div>
   <aside class="app-drawer" id="appDrawer" role="dialog" aria-modal="true" aria-label="Sunshine menu" tabindex="-1" hidden>
-  <header class="drawer-header"><div class="drawer-profile-heading" aria-label="Current profile"><div class="drawer-profile-identity"><span id="drawerProfileIcon" class="drawer-profile-icon" aria-hidden="true">☀️</span><strong id="drawerProfileName">Profile</strong></div></div><button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button></header>
+  <header class="drawer-header"><div class="drawer-profile-heading" aria-label="Current profile"><button class="drawer-profile-toggle" id="drawerProfileToggle" type="button" aria-expanded="false" aria-controls="drawerAccountMenu"><span id="drawerProfileIcon" class="drawer-profile-icon" aria-hidden="true">☀️</span><strong id="drawerProfileName">Profile</strong><svg class="drawer-profile-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div><button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button></header>
+  <div class="drawer-account-menu" id="drawerAccountMenu" role="region" aria-label="Switch profile on this device" hidden></div>
   <nav class="drawer-menu-items" aria-label="Menu">
     <button class="drawer-action" type="button" data-drawer-action="appearance"><span class="drawer-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 0 0 17V3.5Z" fill="currentColor" stroke="none"></path></svg></span><span class="drawer-action-copy"><strong>Appearance</strong><small>Theme and accent colour</small></span><span class="drawer-chevron" aria-hidden="true">›</span></button>
     <button class="drawer-action" type="button" data-drawer-action="settings"><span class="drawer-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg></span><span class="drawer-action-copy"><strong>Settings</strong><small>Profile and reminders</small></span><span class="drawer-chevron" aria-hidden="true">›</span></button>
