@@ -498,7 +498,7 @@ function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfil
     const agendaListHtml=agendaItems.length?agendaItems.map(({task,projected})=>{
       if(!projected){
         let markup=taskRowMarkup(task);
-        if(!task.done)markup=markup.replace('<article class="task-row','<article draggable="true" class="task-row');
+        if(!task.done&&window.innerWidth>900)markup=markup.replace('<article class="task-row','<article draggable="true" class="task-row');
         return markup;
       }
       const group=task.task_group==='important'?'important':'general';
