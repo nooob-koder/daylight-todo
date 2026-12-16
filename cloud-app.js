@@ -13,7 +13,7 @@
   const html = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const localKey = 'daylight.appearance';
     const startupParams=new URLSearchParams(location.search);
-  let db=null, supabaseConfig={url:'',publishableKey:''}, authUser=null, currentProfile=null, profiles=[], selectedProfileId=null, tasks=[], view='important', editingId=null, voiceDraft=null, recognition=null, notificationWorker=null, toastTimer=null, autoThemeTimer=null, tabTransitionTimer=null, signupIcon=iconChoices[0], adminCreateIcon=iconChoices[0], remindersInFlight=new Set(), pushSubscriptionActive=false, swipeGesture=null, searchQuery='', categoryFilter='', showAllActiveTasks=false, collapsedDateGroups=new Set(), taskShortcutPending=['new-task','new-task-voice'].includes(startupParams.get('action')), voiceShortcutPending=startupParams.get('action')==='new-task-voice', deferredInstallPrompt=null, pendingSnoozeTask=null, pendingSnoozeTasks=[], appSettings={allow_signups:true,voice_entry_enabled:true,reminders_enabled:true,announcement_text:''}, passwordResetRequests=[], adminResetTarget=null;
+  let db=null, supabaseConfig={url:'',publishableKey:''}, authUser=null, currentProfile=null, profiles=[], selectedProfileId=null, tasks=[], view='important', editingId=null, voiceDraft=null, recognition=null, notificationWorker=null, toastTimer=null, autoThemeTimer=null, tabTransitionTimer=null, signupIcon=iconChoices[0], adminCreateIcon=iconChoices[0], remindersInFlight=new Set(), pushSubscriptionActive=false, swipeGesture=null, searchQuery='', categoryFilter='', showAllActiveTasks=false, collapsedDateGroups=new Set(), taskShortcutPending=['new-task','new-task-voice'].includes(startupParams.get('action')), voiceShortcutPending=startupParams.get('action')==='new-task-voice', deferredInstallPrompt=null, pendingSnoozeTask=null, pendingSnoozeTasks=[], appSettings={allow_signups:true,voice_entry_enabled:true,reminders_enabled:true,announcement_text:''}, passwordResetRequests=[], adminResetTarget=null, swRegistration=null, pendingSwWorker=null, swUpdateDismissed=false, lastSwCheckAt=0;
   const isAdminProfile=()=>currentProfile?.role==='admin';
 
 const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
@@ -34,7 +34,7 @@ const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
   async function restoreDeletedTask(userId,row){const cached=await cachedTasks(userId),restored=[...cached.filter(item=>item.id!==row.id),row];await offlinePut(snapshotKey(userId),'tasks',restored);if(selectedProfileId===userId){tasks=collapseRepeatSeries([...tasks.filter(item=>item.id!==row.id),row]);render()}const queued=await offlineGet('pending-changes')||[],deletePending=queued.some(item=>{if(item.type!=='delete'||item.user_id!==userId)return false;const selector=item.selector||{};return selector.type==='id'&&selector.id===row.id||selector.type==='ids'&&selector.ids.includes(row.id)||selector.type==='completed'&&row.done});if(navigator.onLine&&!deletePending){const {error}=await db.from('tasks').upsert(row,{onConflict:'id'});if(!error){showToast('Task restored.');return}console.warn('Task restoration queued until online.',error)}await enqueueChange({type:'upsert',user_id:userId,row});if(navigator.onLine)syncPendingChanges();showToast('Task restored · syncing when online')}
   let syncingChanges=false;
   async function syncPendingChanges(){if(!db||!navigator.onLine||syncingChanges)return;syncingChanges=true;try{const queue=await offlineGet('pending-changes')||[];while(queue.length){const item=queue[0];let result;if(item.type==='profile-name')result=await db.from('profiles').update({display_name:item.display_name}).eq('id',item.user_id);else if(item.type==='upsert')result=await db.from('tasks').upsert(item.row,{onConflict:'id'});else if(item.type==='update')result=await db.from('tasks').update(item.changes).eq('id',item.id).eq('user_id',item.user_id);else{let query=db.from('tasks').delete().eq('user_id',item.user_id);if(item.selector.type==='id')query=query.eq('id',item.selector.id);else if(item.selector.type==='ids')query=query.in('id',item.selector.ids);else if(item.selector.type==='series')query=query.eq('repeat_series_id',item.selector.repeat_series_id);else query=query.eq('done',true);result=await query}if(result.error)throw result.error;queue.shift();await offlinePut('pending-changes','queue',queue)}try{localStorage.removeItem('sunshine.pending-changes')}catch{}const node=$('#offlineStatus');if(node){delete node.dataset.pending;setOfflineIndicator()}if(selectedProfileId)await loadTasks()}catch(error){console.warn('Offline changes will retry.',error)}finally{syncingChanges=false;setOfflineIndicator()}}
-  window.addEventListener('online',()=>{setOfflineIndicator();syncPendingChanges()});window.addEventListener('offline',setOfflineIndicator);
+  window.addEventListener('online',()=>{setOfflineIndicator();syncPendingChanges();checkForAppUpdate(true)});window.addEventListener('offline',setOfflineIndicator);
 
   function setStatus(message, isError=false){const node=$('#authStatus');node.textContent=message;node.classList.toggle('error',isError)}
   function syncSignupAvailability(){const allowed=appSettings.allow_signups!==false;$('#signupPausedNote').hidden=allowed;$('#signupFields').hidden=!allowed}
@@ -46,7 +46,65 @@ const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
 
   function applyAppearance(){let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}const requestedMode=prefs.mode||'light',hour=new Date().getHours(),effectiveMode=requestedMode==='auto'?(hour>=6&&hour<18?'light':'dark'):requestedMode;document.documentElement.dataset.theme=effectiveMode;document.documentElement.dataset.scheme=prefs.scheme==='indigo'?'white':(prefs.scheme||'sage');const meta=$('meta[name="theme-color"]');if(meta)meta.content=effectiveMode==='dark'?'#000000':'#ffffff';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===requestedMode));document.querySelectorAll('[data-scheme]').forEach(b=>b.classList.toggle('selected',b.dataset.scheme===document.documentElement.dataset.scheme));const toggle=$('#floatingMotionToggle');if(toggle)toggle.checked=prefs.floating!==false;setFloatingMode(prefs.floating!==false);clearTimeout(autoThemeTimer);if(requestedMode==='auto'){const next=new Date();if(hour<6)next.setHours(6,0,0,100);else if(hour<18)next.setHours(18,0,0,100);else{next.setDate(next.getDate()+1);next.setHours(6,0,0,100)}autoThemeTimer=setTimeout(applyAppearance,Math.max(1000,next.getTime()-Date.now()))}}
   function updateAppearance(key,value){let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}prefs[key]=value;localStorage.setItem(localKey,JSON.stringify(prefs));applyAppearance()}
-  function showToast(message,actionLabel='',action=null){const node=$('#toast');node.replaceChildren();const copy=document.createElement('span');copy.textContent=message;node.append(copy);node.classList.toggle('has-action',!!(actionLabel&&action));if(actionLabel&&action){const button=document.createElement('button');button.type='button';button.className='toast-action';button.textContent=actionLabel;button.addEventListener('click',async()=>{clearTimeout(toastTimer);node.classList.remove('show','has-action');await action()},{once:true});node.append(button)}node.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{node.classList.remove('show','has-action');node.replaceChildren()},action?6000:2500)}
+  function showToast(message,actionLabel='',action=null,durationMs=null){
+    const node=$('#toast');node.replaceChildren();
+    const copy=document.createElement('span');copy.textContent=message;node.append(copy);
+    const hasAction=!!(actionLabel&&action),sticky=durationMs===0;
+    node.classList.toggle('has-action',hasAction||sticky);
+    if(hasAction){
+      const button=document.createElement('button');button.type='button';button.className='toast-action';button.textContent=actionLabel;
+      button.addEventListener('click',async()=>{clearTimeout(toastTimer);node.classList.remove('show','has-action');await action()},{once:true});
+      node.append(button);
+    }
+    if(sticky){
+      const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='toast-dismiss';dismiss.setAttribute('aria-label','Dismiss');dismiss.textContent='×';
+      dismiss.addEventListener('click',()=>{clearTimeout(toastTimer);node.classList.remove('show','has-action');node.replaceChildren();if(pendingSwWorker)swUpdateDismissed=true},{once:true});
+      node.append(dismiss);
+    }
+    node.classList.add('show');clearTimeout(toastTimer);
+    if(!sticky){
+      const wait=typeof durationMs==='number'?durationMs:(action?6000:2500);
+      toastTimer=setTimeout(()=>{
+        node.classList.remove('show','has-action');node.replaceChildren();
+        if(pendingSwWorker&&!swUpdateDismissed)promptForAppUpdate(pendingSwWorker);
+      },wait);
+    }
+  }
+  function promptForAppUpdate(worker){
+    if(!worker||!('serviceWorker'in navigator)||!navigator.serviceWorker.controller)return;
+    if(pendingSwWorker!==worker){pendingSwWorker=worker;swUpdateDismissed=false}
+    if(swUpdateDismissed)return;
+    showToast('A new version of Sunshine is ready.','Refresh',()=>{
+      swUpdateDismissed=true;
+      worker.postMessage({type:'SKIP_WAITING'});
+    },0);
+  }
+  function watchSwRegistration(reg){
+    if(!reg||swRegistration===reg)return reg;
+    swRegistration=reg;
+    if(reg.waiting)promptForAppUpdate(reg.waiting);
+    reg.addEventListener('updatefound',()=>{
+      const installing=reg.installing;if(!installing)return;
+      installing.addEventListener('statechange',()=>{
+        if(installing.state==='installed'&&navigator.serviceWorker.controller)promptForAppUpdate(installing);
+      });
+    });
+    return reg;
+  }
+  function checkForAppUpdate(force=false){
+    if(!swRegistration||!navigator.onLine)return;
+    const now=Date.now();if(!force&&now-lastSwCheckAt<30_000)return;
+    lastSwCheckAt=now;swRegistration.update().catch(()=>{});
+  }
+  function setupServiceWorkerUpdates(){
+    if(!('serviceWorker'in navigator)||!window.isSecureContext)return;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(window.__sunshineControllerRefresh)return;
+      window.__sunshineControllerRefresh=true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then(reg=>{watchSwRegistration(reg);checkForAppUpdate(true)}).catch(error=>console.warn('Offline app setup unavailable.',error));
+  }
   const categoryEmojiMap=[
     {label:'Work',keys:['work','job','meeting','office','client'],icons:['💼','📊','🖥️']},
     {label:'Health',keys:['health','doctor','medicine','gym','fitness'],icons:['💪','🩺','🍳']},
@@ -216,7 +274,7 @@ async function loadProfiles(){if(navigator.onLine){const {data,error}=await db.f
     const pushSection=$('.drawer-push-section');if(pushSection)pushSection.hidden=!appSettings.reminders_enabled;
   }
   async function enterApp(user){
-    hideStartupSplash();authUser=user;try{currentProfile=await ensureProfile(user);await loadAppSettings();const admin=isAdminProfile();$('#authGate').hidden=true;$('#appShell').hidden=false;$('#userWorkspace').hidden=admin;$('#adminConsole').hidden=!admin;$('#taskSidebarNav').hidden=admin;$('#adminSidebarNav').hidden=!admin;$('#sidebarSectionLabel').textContent=admin?'ADMINISTRATION':'WORKSPACE';$('#mobileSectionNav').hidden=admin;$('#searchToggle').hidden=admin;$('#floatingActions').hidden=admin;$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderProfileControls();if(admin){selectedProfileId=null;tasks=[];await renderAdminConsole();return}if(navigator.onLine)await migrateLocalTasks(currentProfile);await loadProfiles();selectedProfileId=currentProfile.id;initFloatingActions();applyAppSettingsToUI();await loadTasks();showSwipeDemo();openPendingTaskShortcut();await handleNotificationLaunch();await refreshPushState();if(appSettings.reminders_enabled&&!pushSubscriptionActive)showToast('Enable Background Reminders from Settings for reliable notifications');checkReminders();if(navigator.onLine)syncPendingChanges();}
+    hideStartupSplash();authUser=user;try{currentProfile=await ensureProfile(user);await loadAppSettings();const admin=isAdminProfile();$('#authGate').hidden=true;$('#appShell').hidden=false;$('#userWorkspace').hidden=admin;$('#adminConsole').hidden=!admin;$('#taskSidebarNav').hidden=admin;$('#adminSidebarNav').hidden=!admin;$('#sidebarSectionLabel').textContent=admin?'ADMINISTRATION':'WORKSPACE';$('#mobileSectionNav').hidden=admin;$('#searchToggle').hidden=admin;$('#floatingActions').hidden=admin;$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderProfileControls();if(admin){selectedProfileId=null;tasks=[];await renderAdminConsole();return}if(navigator.onLine)await migrateLocalTasks(currentProfile);await loadProfiles();selectedProfileId=currentProfile.id;initFloatingActions();applyAppSettingsToUI();await loadTasks();showSwipeDemo();openPendingTaskShortcut();await handleNotificationLaunch();await refreshPushState();if(appSettings.reminders_enabled&&!pushSubscriptionActive&&!pendingSwWorker)showToast('Enable Background Reminders from Settings for reliable notifications');checkReminders();if(navigator.onLine)syncPendingChanges();}
     catch(error){console.error(error);$('#appShell').hidden=true;$('#authGate').hidden=false;setStatus(error.message||'Could not load your profile. Check the Supabase setup.',true)}
   }
 function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfileIcon').textContent=profileIconFor(currentProfile);$('#drawerProfileName').textContent=profileName(currentProfile);const adminActions=$('.drawer-admin-actions');if(adminActions)adminActions.hidden=true;const floatSection=$('#floatingMotionToggle')?.closest('.appearance-section');if(floatSection)floatSection.hidden=isAdmin;const snoozeAction=$('[data-drawer-action="snooze"]');if(snoozeAction)snoozeAction.hidden=isAdmin||!appSettings.reminders_enabled;const pushSection=$('.drawer-push-section');if(pushSection)pushSection.hidden=isAdmin||!appSettings.reminders_enabled;$('#floatingProfileIcon').textContent=profileIconFor(currentProfile);$('#floatingProfileIcon').style.transform='';$('#displayName').value=currentProfile.display_name||currentProfile.username;}
@@ -504,7 +562,7 @@ async function boot(){
     updateInstallButton();
     renderIconChoiceGrid($('#profileIconChoices'),signupIcon,icon=>{signupIcon=icon});
     renderIconChoiceGrid($('#adminCreateIconChoices'),adminCreateIcon,icon=>{adminCreateIcon=icon});
-    if('serviceWorker'in navigator&&window.isSecureContext){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__sunshineControllerRefresh)return;window.__sunshineControllerRefresh=true;location.reload()});navigator.serviceWorker.register('./sw.js').then(registration=>registration.update()).catch(error=>console.warn('Offline app setup unavailable.',error));}setOfflineIndicator();applyAppearance();$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
+    setupServiceWorkerUpdates();setOfflineIndicator();applyAppearance();$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
     try{const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw new Error('Add the Supabase URL and publishable key to the Vercel project settings.');const config=await response.json();if(!config.url||!config.publishableKey)throw new Error('Supabase project settings are missing.');if(!window.supabase?.createClient)throw new Error('Could not load the Supabase client. Check your internet connection.');supabaseConfig={url:config.url,publishableKey:config.publishableKey};db=window.supabase.createClient(config.url,config.publishableKey);await loadAppSettings();const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await enterApp(data.session.user);else{hideStartupSplash();showAuth('login');if(sessionStorage.getItem('sunshine.session-ended')){sessionStorage.removeItem('sunshine.session-ended');showToast('You have been logged out, kindly login in again')}}}
     catch(error){console.error(error);showConfigMessage(error.message)}
   }
@@ -642,5 +700,5 @@ async function boot(){
   setupSheetHandles();
   document.querySelectorAll('[data-close]').forEach(button=>{button.addEventListener('pointerup',event=>{if(event.pointerType!=='touch'&&event.pointerType!=='pen')return;event.preventDefault();event.stopPropagation();closeModal(button.closest('.modal-backdrop'))});button.onclick=event=>{event.preventDefault();event.stopPropagation();closeModal(button.closest('.modal-backdrop'))}});document.querySelectorAll('.modal-backdrop').forEach(backdrop=>backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModal(backdrop)}));document.addEventListener('keydown',event=>{if(event.key==='Escape'){const openBackdrops=[...document.querySelectorAll('.modal-backdrop:not([hidden])')];if(openBackdrops.length)closeModal(openBackdrops.at(-1));else if(!$('#appDrawer').hidden)closeAppDrawer();return}const backdrop=[...document.querySelectorAll('.modal-backdrop:not([hidden])')].at(-1);if(backdrop&&event.key==='Tab'){const items=[...backdrop.querySelectorAll('a[href],button:not(:disabled):not([hidden]),input:not(:disabled):not([hidden]),select:not(:disabled):not([hidden]),textarea:not(:disabled):not([hidden]),[tabindex]:not([tabindex="-1"])')].filter(item=>item.offsetWidth||item.offsetHeight||item.getClientRects().length);if(!items.length){event.preventDefault();backdrop.querySelector('[role="dialog"]')?.focus();return}const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||!backdrop.contains(document.activeElement))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(document.activeElement===last||!backdrop.contains(document.activeElement))){event.preventDefault();first.focus()}}});
   setupSchedulePickers();$('#taskReminder').addEventListener('change',updateReminderHint);$('#voiceButton').onclick=startVoiceIntoTask;$('#floatingTaskButton').onclick=()=>openTask();$('#floatingActions').addEventListener('pointerdown',()=>{floatPauseUntil=Date.now()+1100});$('#deleteTask').onclick=deleteEditingTask;$('#deleteRepeatOccurrence').onclick=()=>finishTaskDelete(tasks.find(item=>item.id===editingId),'occurrence');$('#deleteRepeatSeries').onclick=()=>finishTaskDelete(tasks.find(item=>item.id===editingId),'series');$('#clearCompleted').onclick=clearCompletedTasks;
-  window.addEventListener('focus',()=>{if(!isAdminProfile()&&authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(!isAdminProfile()&&authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()}});getNotificationWorker();setInterval(checkReminders,15000);startDailyQuotes();boot();
+  window.addEventListener('focus',()=>{checkForAppUpdate();if(!isAdminProfile()&&authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkForAppUpdate();if(!isAdminProfile()&&authUser&&currentProfile&&selectedProfileId===authUser.id)loadTasks();checkReminders()}});getNotificationWorker();setInterval(checkReminders,15000);setInterval(()=>checkForAppUpdate(true),15*60_000);startDailyQuotes();boot();
 })();

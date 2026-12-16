@@ -889,9 +889,12 @@ body.drawer-open{overflow:hidden}
 :root[data-theme="dark"] .task-reminder-details{border-color:#222}
 
 /* Undo remains actionable while the toast is visible. */
-.toast.has-action{display:flex;align-items:center;gap:16px;pointer-events:auto}
+.toast.has-action{display:flex;align-items:center;gap:14px;pointer-events:auto}
 .toast-action{flex:0 0 auto;padding:3px 0;border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;font:700 12px 'DM Sans',sans-serif}
 .toast-action:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
+.toast-dismiss{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;opacity:.75;font-size:16px;line-height:1}
+.toast-dismiss:hover{opacity:1;background:rgba(255,255,255,.14)}
+.toast-dismiss:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 /* A quiet splash status replaces an endless progress loop. */
 .splash-status{color:var(--muted);font-size:12px;font-weight:500;line-height:1.4}

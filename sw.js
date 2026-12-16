@@ -1,5 +1,5 @@
-const CACHE_NAME='sunshine-shell-v58';
-const APP_FILES=['/','/index.html','/styles.css?v=56','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/add-voice.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
+const CACHE_NAME='sunshine-shell-v59';
+const APP_FILES=['/','/index.html','/styles.css?v=57','/cloud-app.js','/manifest.webmanifest','/icons/sunshine.svg','/icons/add-task.svg','/icons/add-voice.svg','/icons/notification-badge.svg','/icons/sunshine-mask.png','/icons/sunshine-app-192.png','/icons/sunshine-app-512.png','/api/config'];
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 self.addEventListener('install',event=>{
@@ -7,8 +7,12 @@ self.addEventListener('install',event=>{
     const cache=await caches.open(CACHE_NAME);
     await Promise.allSettled(APP_FILES.map(async path=>{const response=await fetch(path,{cache:'reload'});if(response.ok)await cache.put(path,response)}));
     try{const response=await fetch(SDK_URL,{mode:'cors',cache:'reload'});if(response.ok)await cache.put(SDK_URL,response)}catch(error){console.warn('Could not cache the online database library.',error)}
-    await self.skipWaiting();
+    if(!self.registration.active)await self.skipWaiting();
   })());
+});
+
+self.addEventListener('message',event=>{
+  if(event.data?.type==='SKIP_WAITING')self.skipWaiting();
 });
 
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('sunshine-shell-')&&key!==CACHE_NAME)await caches.delete(key);await self.clients.claim()})()));
