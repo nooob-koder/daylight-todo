@@ -297,7 +297,13 @@ function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfil
     {text:'Well done is better than well said.',author:'Benjamin Franklin'},
     {text:'You must do the thing you think you cannot do.',author:'Eleanor Roosevelt'},
     {text:'Great things are done by a series of small things brought together.',author:'Vincent van Gogh'},
-    {text:'It is not that we have a short time to live, but that we waste a lot of it.',author:'Seneca'}
+    {text:'It is not that we have a short time to live, but that we waste a lot of it.',author:'Seneca'},
+    {text:'How we spend our days is, of course, how we spend our lives.',author:'Annie Dillard'},
+    {text:'A journey of a thousand miles begins with a single step.',author:'Lao Tzu'},
+    {text:'Nothing will work unless you do.',author:'Maya Angelou'},
+    {text:'Finish each day and be done with it. You have done what you could.',author:'Ralph Waldo Emerson'},
+    {text:'It is never too late to be what you might have been.',author:'George Eliot'},
+    {text:'Knowing is not enough; we must apply. Willing is not enough; we must do.',author:'Johann Wolfgang von Goethe'}
   ];
   let dailyQuoteIndex=0;
   function paintDailyQuote(){
@@ -311,7 +317,7 @@ function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfil
     nodes.forEach(node=>node.classList.add('quote-changing'));
     window.setTimeout(paintDailyQuote,220);
   }
-  function startDailyQuotes(){dailyQuoteIndex=Math.floor(Math.random()*dailyQuotes.length);paintDailyQuote();window.setInterval(rotateDailyQuote,8000)}
+  function startDailyQuotes(){dailyQuoteIndex=Math.floor(Math.random()*dailyQuotes.length);paintDailyQuote();window.setInterval(rotateDailyQuote,15000)}
   function greetingForNow(){
     const hour=new Date().getHours();
     if(hour>=5&&hour<12)return {label:'Morning',emoji:'🌤️'};
