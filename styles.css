@@ -799,6 +799,7 @@ body.drawer-open{overflow:hidden}
 .drawer-action:hover,.drawer-action:focus-visible{background:var(--accent-soft);border-color:var(--accent-line);outline:none}
 .drawer-action:active{transform:scale(.985)}
 .drawer-action-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:20px}
+.drawer-action-icon svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .drawer-action-copy{min-width:0;flex:1;display:grid;gap:4px}
 .drawer-action-copy strong{font-size:14px;font-weight:650;color:var(--ink)}
 .drawer-action-copy small{font-size:12px;line-height:1.35;color:var(--muted)}
