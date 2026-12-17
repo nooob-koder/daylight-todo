@@ -13,7 +13,7 @@
   const html = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const localKey = 'daylight.appearance';
     const startupParams=new URLSearchParams(location.search);
-  let db=null, supabaseConfig={url:'',publishableKey:''}, authUser=null, currentProfile=null, profiles=[], selectedProfileId=null, tasks=[], view='important', editingId=null, voiceDraft=null, recognition=null, notificationWorker=null, toastTimer=null, autoThemeTimer=null, tabTransitionTimer=null, signupIcon=iconChoices[0], adminCreateIcon=iconChoices[0], remindersInFlight=new Set(), pushSubscriptionActive=false, swipeGesture=null, searchQuery='', categoryFilter='', showAllActiveTasks=false, collapsedDateGroups=new Set(), calendarViewOpen=false, calendarMonthDate=new Date(), calendarSelectedDate=todayKey, calendarOverdueMode=false, showCompletedInCalendar=false, taskShortcutPending=['new-task','new-task-voice'].includes(startupParams.get('action')), voiceShortcutPending=startupParams.get('action')==='new-task-voice', deferredInstallPrompt=null, pendingSnoozeTask=null, pendingSnoozeTasks=[], appSettings={allow_signups:true,voice_entry_enabled:true,reminders_enabled:true,announcement_text:''}, passwordResetRequests=[], adminResetTarget=null, swRegistration=null, pendingSwWorker=null, swUpdateDismissed=false, lastSwCheckAt=0, pendingRememberLogin=false, addingAccountMode=false;
+  let db=null, supabaseConfig={url:'',publishableKey:''}, authUser=null, currentProfile=null, profiles=[], selectedProfileId=null, tasks=[], view='important', editingId=null, voiceDraft=null, recognition=null, notificationWorker=null, toastTimer=null, autoThemeTimer=null, tabTransitionTimer=null, signupIcon=iconChoices[0], adminCreateIcon=iconChoices[0], remindersInFlight=new Set(), pushSubscriptionActive=false, swipeGesture=null, searchQuery='', categoryFilter='', showAllActiveTasks=false, collapsedDateGroups=new Set(), calendarViewOpen=false, calendarMonthDate=new Date(), calendarSelectedDate=todayKey, calendarOverdueMode=false, showCompletedInCalendar=false, defaultCalendarView=false, calendarExpanded=false, calendarSlideDirection=0, calendarSwipe=null, taskShortcutPending=['new-task','new-task-voice'].includes(startupParams.get('action')), voiceShortcutPending=startupParams.get('action')==='new-task-voice', deferredInstallPrompt=null, pendingSnoozeTask=null, pendingSnoozeTasks=[], appSettings={allow_signups:true,voice_entry_enabled:true,reminders_enabled:true,announcement_text:''}, passwordResetRequests=[], adminResetTarget=null, swRegistration=null, pendingSwWorker=null, swUpdateDismissed=false, lastSwCheckAt=0, pendingRememberLogin=false, addingAccountMode=false;
   const deviceSessionsKey='sunshine.device-sessions';
   function loadDeviceSessions(){try{const list=JSON.parse(localStorage.getItem(deviceSessionsKey)||'[]');return Array.isArray(list)?list.filter(item=>item&&item.id&&item.refresh_token):[]}catch{return[]}}
   function saveDeviceSessions(list){try{localStorage.setItem(deviceSessionsKey,JSON.stringify(list||[]))}catch{}}
@@ -72,7 +72,7 @@ const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
   function usernameError(username){return /^[A-Za-z0-9_]{3,24}$/.test(username)?'':'Use 3–24 letters, numbers, or underscores for your username.'}
   function setConfigError(message){$('#authHeading').textContent='One quick setup step';$('#authCopy').textContent=message;$('#loginForm').hidden=true;$('#signupForm').hidden=true;$('#forgotForm').hidden=true;$('.auth-tabs').hidden=true;setStatus('The app needs its Supabase project settings before profiles can sign in.',true)}
 
-  function applyAppearance(){let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}const requestedMode=prefs.mode||'light',hour=new Date().getHours(),effectiveMode=requestedMode==='auto'?(hour>=6&&hour<18?'light':'dark'):requestedMode;document.documentElement.dataset.theme=effectiveMode;document.documentElement.dataset.scheme=prefs.scheme==='indigo'?'white':(prefs.scheme||'sage');const meta=$('meta[name="theme-color"]');if(meta)meta.content=effectiveMode==='dark'?'#000000':'#ffffff';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===requestedMode));document.querySelectorAll('[data-scheme]').forEach(b=>b.classList.toggle('selected',b.dataset.scheme===document.documentElement.dataset.scheme));const toggle=$('#floatingMotionToggle');if(toggle)toggle.checked=prefs.floating!==false;setFloatingMode(prefs.floating!==false);showCompletedInCalendar=prefs.showCompletedInCalendar===true;const calDoneToggle=$('#showCompletedInCalendarToggle');if(calDoneToggle)calDoneToggle.checked=showCompletedInCalendar;clearTimeout(autoThemeTimer);if(requestedMode==='auto'){const next=new Date();if(hour<6)next.setHours(6,0,0,100);else if(hour<18)next.setHours(18,0,0,100);else{next.setDate(next.getDate()+1);next.setHours(6,0,0,100)}autoThemeTimer=setTimeout(applyAppearance,Math.max(1000,next.getTime()-Date.now()))}}
+  function applyAppearance(){let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}const requestedMode=prefs.mode||'light',hour=new Date().getHours(),effectiveMode=requestedMode==='auto'?(hour>=6&&hour<18?'light':'dark'):requestedMode;document.documentElement.dataset.theme=effectiveMode;document.documentElement.dataset.scheme=prefs.scheme==='indigo'?'white':(prefs.scheme||'sage');const meta=$('meta[name="theme-color"]');if(meta)meta.content=effectiveMode==='dark'?'#000000':'#ffffff';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===requestedMode));document.querySelectorAll('[data-scheme]').forEach(b=>b.classList.toggle('selected',b.dataset.scheme===document.documentElement.dataset.scheme));const toggle=$('#floatingMotionToggle');if(toggle)toggle.checked=prefs.floating!==false;setFloatingMode(prefs.floating!==false);showCompletedInCalendar=prefs.showCompletedInCalendar===true;const calDoneToggle=$('#showCompletedInCalendarToggle');if(calDoneToggle)calDoneToggle.checked=showCompletedInCalendar;defaultCalendarView=prefs.defaultCalendarView===true;const calDefaultToggle=$('#defaultCalendarToggle');if(calDefaultToggle)calDefaultToggle.checked=defaultCalendarView;clearTimeout(autoThemeTimer);if(requestedMode==='auto'){const next=new Date();if(hour<6)next.setHours(6,0,0,100);else if(hour<18)next.setHours(18,0,0,100);else{next.setDate(next.getDate()+1);next.setHours(6,0,0,100)}autoThemeTimer=setTimeout(applyAppearance,Math.max(1000,next.getTime()-Date.now()))}}
   function updateAppearance(key,value){let prefs={};try{prefs=JSON.parse(localStorage.getItem(localKey)||'{}')}catch{}prefs[key]=value;localStorage.setItem(localKey,JSON.stringify(prefs));applyAppearance()}
   function showToast(message,actionLabel='',action=null,durationMs=null){
     const node=$('#toast');node.replaceChildren();
@@ -303,7 +303,7 @@ async function loadProfiles(){if(navigator.onLine){const {data,error}=await db.f
     const pushSection=$('.drawer-push-section');if(pushSection)pushSection.hidden=!appSettings.reminders_enabled;
   }
   async function enterApp(user){
-    hideStartupSplash();authUser=user;try{currentProfile=await ensureProfile(user);addingAccountMode=false;if(pendingRememberLogin){pendingRememberLogin=false;await rememberCurrentProfileOnDevice()}else await syncActiveDeviceSession();await loadAppSettings();const admin=isAdminProfile();$('#authGate').hidden=true;$('#appShell').hidden=false;$('#userWorkspace').hidden=admin;$('#adminConsole').hidden=!admin;$('#taskSidebarNav').hidden=admin;$('#adminSidebarNav').hidden=!admin;$('#sidebarSectionLabel').textContent=admin?'ADMINISTRATION':'WORKSPACE';$('#mobileSectionNav').hidden=admin;$('#searchToggle').hidden=admin;$('#floatingActions').hidden=admin;$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderProfileControls();if(admin){selectedProfileId=null;tasks=[];await renderAdminConsole();return}if(navigator.onLine)await migrateLocalTasks(currentProfile);await loadProfiles();selectedProfileId=currentProfile.id;initFloatingActions();applyAppSettingsToUI();await loadTasks();showSwipeDemo();openPendingTaskShortcut();await handleNotificationLaunch();await refreshPushState();if(appSettings.reminders_enabled&&!pushSubscriptionActive&&!pendingSwWorker)showToast('Enable Background Reminders from Settings for reliable notifications');checkReminders();if(navigator.onLine)syncPendingChanges();}
+    hideStartupSplash();authUser=user;try{currentProfile=await ensureProfile(user);addingAccountMode=false;if(pendingRememberLogin){pendingRememberLogin=false;await rememberCurrentProfileOnDevice()}else await syncActiveDeviceSession();await loadAppSettings();const admin=isAdminProfile();$('#authGate').hidden=true;$('#appShell').hidden=false;$('#userWorkspace').hidden=admin;$('#adminConsole').hidden=!admin;$('#taskSidebarNav').hidden=admin;$('#adminSidebarNav').hidden=!admin;$('#sidebarSectionLabel').textContent=admin?'ADMINISTRATION':'WORKSPACE';$('#mobileSectionNav').hidden=admin;$('#searchToggle').hidden=admin;$('#floatingActions').hidden=admin;$('#topDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('#greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderProfileControls();if(admin){selectedProfileId=null;tasks=[];await renderAdminConsole();return}if(navigator.onLine)await migrateLocalTasks(currentProfile);await loadProfiles();selectedProfileId=currentProfile.id;initFloatingActions();applyAppSettingsToUI();calendarExpanded=false;if(defaultCalendarView&&!taskShortcutPending&&!voiceShortcutPending){calendarViewOpen=true;calendarOverdueMode=false;calendarSelectedDate=todayKey}await loadTasks();showSwipeDemo();openPendingTaskShortcut();await handleNotificationLaunch();await refreshPushState();if(appSettings.reminders_enabled&&!pushSubscriptionActive&&!pendingSwWorker)showToast('Enable Background Reminders from Settings for reliable notifications');checkReminders();if(navigator.onLine)syncPendingChanges();}
     catch(error){pendingRememberLogin=false;console.error(error);$('#appShell').hidden=true;$('#authGate').hidden=false;setStatus(error.message||'Could not load your profile. Check the Supabase setup.',true)}
   }
 function renderDeviceAccountMenu(){
@@ -462,7 +462,7 @@ function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfil
   function renderCalendarView(){
     const container=$('#calendarView');if(!container)return;
     const year=calendarMonthDate.getFullYear(),month=calendarMonthDate.getMonth();
-    const firstOfMonth=new Date(year,month,1,12),startDay=firstOfMonth.getDay();
+    const firstOfMonth=new Date(year,month,1,12),startDay=(firstOfMonth.getDay()+6)%7;
     const gridStart=new Date(year,month,1-startDay,12);
     const days=[];
     for(let i=0;i<42;i++){const d=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i,12);days.push({date:d,key:dateKey(d),inMonth:d.getMonth()===month})}
@@ -476,35 +476,45 @@ function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfil
       for(let step=0;step<400;step++){
         const nextKey=repeatDateForSequence(t,seq);
         if(!nextKey||nextKey>lastGridKey)break;
-        if(nextKey!==t.task_date)pushItem(nextKey,{task:t,projected:true});
+        if(nextKey>=todayKey&&nextKey!==t.task_date)pushItem(nextKey,{task:t,projected:true});
         seq++;
       }
     });
     const overdueTasks=tasks.filter(t=>!t.done&&t.task_date<todayKey).sort(sortTasks);
     const monthLabel=firstOfMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
-    const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const slideClass=calendarSlideDirection>0?'is-sliding-next':(calendarSlideDirection<0?'is-sliding-prev':'');
+    calendarSlideDirection=0;
+    const sortByScheduledTime=(a,b)=>(a.task.task_time||'').localeCompare(b.task.task_time||'')||Number(a.projected)-Number(b.projected)||sortTasks(a.task,b.task);
     const gridHtml=days.map(({date,key,inMonth})=>{
-      const items=byDate.get(key)||[];
-      const dots=items.slice(0,4).map(({task,projected})=>{
-        const cls=task.done?'dot-completed':(task.task_group==='important'?'dot-important':'dot-general');
-        return `<span class="calendar-dot ${cls}${projected?' dot-projected':''}" aria-hidden="true"></span>`;
-      }).join('')+(items.length>4?`<span class="calendar-dot-more">+${items.length-4}</span>`:'');
+      const isPastDay=key<todayKey;
+      const rawItems=isPastDay?[]:(byDate.get(key)||[]);
+      const items=[...rawItems].sort(sortByScheduledTime);
+      const previewHtml=calendarExpanded
+        ? `<span class="calendar-events">${items.slice(0,3).map(({task})=>{
+            const cls=task.done?'pill-completed':(task.task_group==='important'?'pill-important':'pill-general');
+            return `<span class="calendar-pill ${cls}" title="${html(task.title)}"><span class="calendar-pill-emoji" aria-hidden="true">${html(task.category_emoji||'📌')}</span><span class="calendar-pill-text">${html(task.title)}</span></span>`;
+          }).join('')}${items.length>3?`<span class="calendar-pill-more">+${items.length-3} more</span>`:''}</span>`
+        : `<span class="calendar-dots">${items.slice(0,4).map(({task})=>{
+            const cls=task.done?'dot-completed':(task.task_group==='important'?'dot-important':'dot-general');
+            return `<span class="calendar-dot ${cls}" aria-hidden="true"></span>`;
+          }).join('')}${items.length>4?`<span class="calendar-dot-more">+${items.length-4}</span>`:''}</span>`;
       const classes=['calendar-day-cell',!inMonth?'is-outside':'',key===todayKey?'is-today':'',!calendarOverdueMode&&key===calendarSelectedDate?'is-selected':''].filter(Boolean).join(' ');
-      return `<button type="button" class="${classes}" data-cal-date="${key}" aria-label="${formatDate(key,{weekday:'long',month:'long',day:'numeric'})}, ${items.length} tasks"><span class="calendar-day-num">${date.getDate()}</span><span class="calendar-dots">${dots}</span></button>`;
+      return `<button type="button" class="${classes}" data-cal-date="${key}" aria-label="${formatDate(key,{weekday:'long',month:'long',day:'numeric'})}, ${items.length} tasks"><span class="calendar-day-num">${date.getDate()}</span>${previewHtml}</button>`;
     }).join('');
-    const agendaItems=calendarOverdueMode?overdueTasks.map(t=>({task:t,projected:false})):(byDate.get(calendarSelectedDate)||[]).sort((a,b)=>Number(a.projected)-Number(b.projected)||sortTasks(a.task,b.task));
+    const agendaItems=calendarOverdueMode?overdueTasks.map(t=>({task:t,projected:false})):(byDate.get(calendarSelectedDate)||[]).sort(sortByScheduledTime);
     const agendaTitle=calendarOverdueMode?'Overdue tasks':(calendarSelectedDate===todayKey?'Today':formatDate(calendarSelectedDate,{weekday:'long',month:'short',day:'numeric'}));
     const agendaSub=calendarOverdueMode?`${overdueTasks.length} past-due task${overdueTasks.length===1?'':'s'}`:`${agendaItems.length} task${agendaItems.length===1?'':'s'}`;
     const agendaListHtml=agendaItems.length?agendaItems.map(({task,projected})=>{
-      if(!projected){
-        let markup=taskRowMarkup(task);
-        if(!task.done&&window.innerWidth>900)markup=markup.replace('<article class="task-row','<article draggable="true" class="task-row');
-        return markup;
-      }
-      const group=task.task_group==='important'?'important':'general';
-      return `<article class="task-row task-${group} calendar-projected-row" data-projected-id="${html(task.id)}"><div class="task-row-content"><div class="task-main"><button type="button" class="task-name task-name-button" data-cal-edit-series="${html(task.id)}"><span>${html(task.title)}</span><span class="calendar-projected-tag">Upcoming</span></button><div class="task-time">${timeLabel(task.task_time)} · ${repeatLabel(task.repeat_frequency)}</div><div class="task-category-label">${html(task.category||'General')}</div></div><button type="button" class="task-category-emoji" data-cal-edit-series="${html(task.id)}" title="Edit repeating series">${html(task.category_emoji||'📌')}</button></div><span class="swipe-action-preview" aria-hidden="true">✓</span></article>`;
+      let markup=taskRowMarkup(projected?{...task,task_date:calendarSelectedDate}:task);
+      if(!projected&&!task.done&&window.innerWidth>900)markup=markup.replace('<article class="task-row','<article draggable="true" class="task-row');
+      return markup;
     }).join(''):`<div class="calendar-agenda-empty">${calendarOverdueMode?'No overdue tasks.':'No tasks scheduled for this day.'}</div>`;
-    container.innerHTML=`<div class="calendar-board"><div class="calendar-header"><div class="calendar-month-nav"><button type="button" class="calendar-nav-btn" data-cal-nav="-1" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button><h3 class="calendar-month-title">${html(monthLabel)}</h3><button type="button" class="calendar-nav-btn" data-cal-nav="1" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button></div><div class="calendar-header-actions">${overdueTasks.length?`<button type="button" class="calendar-overdue-chip" data-cal-overdue="1">Overdue (${overdueTasks.length})</button>`:''}<button type="button" class="calendar-today-btn" data-cal-today="1">Today</button></div></div><div class="calendar-weekdays">${weekdays.map(w=>`<span>${w}</span>`).join('')}</div><div class="calendar-grid">${gridHtml}</div></div><div class="calendar-agenda"><div class="calendar-agenda-header"><div><h3>${html(agendaTitle)}</h3><span>${html(agendaSub)}</span></div><button type="button" class="calendar-add-btn" data-cal-add="1">+ Add task</button></div><div class="calendar-agenda-list">${agendaListHtml}</div></div>`;
+    const expandIcon=calendarExpanded
+      ?'<svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'
+      :'<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+    container.classList.toggle('is-expanded',calendarExpanded);
+    container.innerHTML=`<div class="calendar-board${calendarExpanded?' is-expanded':''}"><div class="calendar-header">${overdueTasks.length?`<button type="button" class="calendar-overdue-chip" data-cal-overdue="1">Overdue (${overdueTasks.length})</button>`:'<span class="calendar-header-spacer" aria-hidden="true"></span>'}<div class="calendar-month-nav"><button type="button" class="calendar-nav-btn" data-cal-nav="-1" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button><h3 class="calendar-month-title ${slideClass}">${html(monthLabel)}</h3><button type="button" class="calendar-nav-btn" data-cal-nav="1" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button></div><div class="calendar-header-actions"><button type="button" class="calendar-nav-btn calendar-expand-btn${calendarExpanded?' active':''}" data-cal-expand="1" aria-pressed="${calendarExpanded}" aria-label="${calendarExpanded?'Collapse calendar':'Expand calendar'}" title="${calendarExpanded?'Collapse calendar':'Expand calendar'}">${expandIcon}</button></div></div><div class="calendar-weekdays">${weekdays.map(w=>`<span>${w}</span>`).join('')}</div><div class="calendar-grid-viewport"><div class="calendar-grid ${slideClass}">${gridHtml}</div></div></div><div class="calendar-agenda"><div class="calendar-agenda-header"><div><h3>${html(agendaTitle)}</h3><span>${html(agendaSub)}</span></div><button type="button" class="calendar-add-btn" data-cal-add="1">+ Add task</button></div><div class="calendar-agenda-list">${agendaListHtml}</div></div>`;
   }
   function sortTasks(a,b){return a.task_date.localeCompare(b.task_date)||a.task_time.localeCompare(b.task_time)}
   async function saveTask(event){event.preventDefault();if(!selectedProfileId)return;fillTaskFieldsFromSpoken($('#taskTitle').value,false);const previousTask=editingId?tasks.find(task=>task.id===editingId):null;const repeatFrequency=$('#taskRepeat').value;const preserveRepeatAnchor=!!previousTask&&previousTask.repeat_frequency===repeatFrequency;const row={...(previousTask||{}),user_id:selectedProfileId,title:$('#taskTitle').value.trim(),task_date:$('#taskDate').value,task_time:$('#taskTime').value,scheduled_at:new Date($('#taskDate').value+'T'+$('#taskTime').value+':00').toISOString(),reminder_sent_at:null,reminder_snoozed_until:null,task_group:$('#taskImportant').checked?'important':'general',done:$('#taskCompleted').checked,repeat_frequency:repeatFrequency,repeat_anchor_date:repeatFrequency==='none'?null:(preserveRepeatAnchor?(previousTask.repeat_anchor_date||previousTask.task_date):$('#taskDate').value),repeat_sequence:preserveRepeatAnchor?Number(previousTask.repeat_sequence||0):0,category:$('#taskCategory').value.trim()||'General',category_emoji:$('#categoryEmoji').textContent,reminder:$('#taskReminder').checked};if(!row.title)return;const reminderPermission=row.reminder&&navigator.onLine?permissionForReminders():Promise.resolve(null);if(editingId)await persistTaskUpdate(previousTask,row);else await persistTaskInsert(row);closeModal($('#taskModal'));const wasEditing=!!editingId;editingId=null;if(previousTask?.done&&!row.done){view=row.task_group==='important'?'important':'general';render()}if(!wasEditing&&window.innerWidth<=900)setTimeout(showSwipeDemo,420);const permission=await reminderPermission;if(!navigator.onLine)showToast('Saved on this device · syncs when online');else if(!row.reminder)showToast(wasEditing?'Task updated':'Task added to your day');else if(permission==='granted')showToast(wasEditing?'Task updated':'Task added — reminder enabled');else if(permission==='denied')showToast('Task saved. Allow notifications in your browser site settings.');else showToast('Task saved, but this browser cannot show notifications right now.');}
@@ -861,15 +871,42 @@ async function boot(){
   setupSheetHandles();
   document.querySelectorAll('[data-close]').forEach(button=>{button.addEventListener('pointerup',event=>{if(event.pointerType!=='touch'&&event.pointerType!=='pen')return;event.preventDefault();event.stopPropagation();closeModal(button.closest('.modal-backdrop'))});button.onclick=event=>{event.preventDefault();event.stopPropagation();closeModal(button.closest('.modal-backdrop'))}});document.querySelectorAll('.modal-backdrop').forEach(backdrop=>backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModal(backdrop)}));document.addEventListener('keydown',event=>{if(event.key==='Escape'){const openBackdrops=[...document.querySelectorAll('.modal-backdrop:not([hidden])')];if(openBackdrops.length)closeModal(openBackdrops.at(-1));else if(!$('#appDrawer').hidden)closeAppDrawer();return}const backdrop=[...document.querySelectorAll('.modal-backdrop:not([hidden])')].at(-1);if(backdrop&&event.key==='Tab'){const items=[...backdrop.querySelectorAll('a[href],button:not(:disabled):not([hidden]),input:not(:disabled):not([hidden]),select:not(:disabled):not([hidden]),textarea:not(:disabled):not([hidden]),[tabindex]:not([tabindex="-1"])')].filter(item=>item.offsetWidth||item.offsetHeight||item.getClientRects().length);if(!items.length){event.preventDefault();backdrop.querySelector('[role="dialog"]')?.focus();return}const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||!backdrop.contains(document.activeElement))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(document.activeElement===last||!backdrop.contains(document.activeElement))){event.preventDefault();first.focus()}}});
   setupSchedulePickers();$('#taskReminder').addEventListener('change',updateReminderHint);$('#voiceButton').onclick=startVoiceIntoTask;$('#floatingTaskButton').onclick=()=>openTask(calendarViewOpen?{date:calendarSelectedDate}:null);$('#calendarViewToggle')?.addEventListener('click',()=>{calendarViewOpen=!calendarViewOpen;calendarOverdueMode=false;if(calendarViewOpen&&!calendarSelectedDate)calendarSelectedDate=todayKey;render()});
+  $('#defaultCalendarToggle')?.addEventListener('change',event=>updateAppearance('defaultCalendarView',event.target.checked));
   $('#calendarView')?.addEventListener('click',event=>{
-    const nav=event.target.closest('[data-cal-nav]');if(nav){calendarMonthDate=new Date(calendarMonthDate.getFullYear(),calendarMonthDate.getMonth()+Number(nav.dataset.calNav),1,12);renderCalendarView();return}
-    if(event.target.closest('[data-cal-today]')){calendarMonthDate=new Date();calendarSelectedDate=todayKey;calendarOverdueMode=false;renderCalendarView();return}
+    const nav=event.target.closest('[data-cal-nav]');if(nav){const delta=Number(nav.dataset.calNav);calendarSlideDirection=delta;calendarMonthDate=new Date(calendarMonthDate.getFullYear(),calendarMonthDate.getMonth()+delta,1,12);renderCalendarView();return}
+    if(event.target.closest('[data-cal-expand]')){calendarExpanded=!calendarExpanded;renderCalendarView();return}
     if(event.target.closest('[data-cal-overdue]')){calendarOverdueMode=!calendarOverdueMode;renderCalendarView();return}
     if(event.target.closest('[data-cal-add]')){openTask({date:calendarSelectedDate});return}
-    const seriesBtn=event.target.closest('[data-cal-edit-series]');if(seriesBtn){const task=tasks.find(t=>t.id===seriesBtn.dataset.calEditSeries);if(task)openTask(task);return}
-    const dayBtn=event.target.closest('[data-cal-date]');if(dayBtn){calendarSelectedDate=dayBtn.dataset.calDate;calendarOverdueMode=false;const [y,m]=calendarSelectedDate.split('-').map(Number);if(y&&m&&(y!==calendarMonthDate.getFullYear()||m-1!==calendarMonthDate.getMonth()))calendarMonthDate=new Date(y,m-1,1,12);renderCalendarView();return}
+    const dayBtn=event.target.closest('[data-cal-date]');if(dayBtn){calendarSelectedDate=dayBtn.dataset.calDate;calendarOverdueMode=false;const [y,m]=calendarSelectedDate.split('-').map(Number);if(y&&m&&(y!==calendarMonthDate.getFullYear()||m-1!==calendarMonthDate.getMonth())){const targetMonth=new Date(y,m-1,1,12),currentMonth=new Date(calendarMonthDate.getFullYear(),calendarMonthDate.getMonth(),1,12);calendarSlideDirection=targetMonth>currentMonth?1:-1;calendarMonthDate=targetMonth}renderCalendarView();return}
     taskAction(event);
   });
+  $('#calendarView')?.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch'&&event.pointerType!=='pen')return;
+    const viewport=event.target.closest('.calendar-grid-viewport');if(!viewport)return;
+    calendarSwipe={viewport,grid:viewport.querySelector('.calendar-grid'),startX:event.clientX,startY:event.clientY,swiping:false};
+  });
+  $('#calendarView')?.addEventListener('pointermove',event=>{
+    if(!calendarSwipe)return;
+    const dx=event.clientX-calendarSwipe.startX,dy=event.clientY-calendarSwipe.startY;
+    if(!calendarSwipe.swiping){if(Math.abs(dy)<10||Math.abs(dy)<Math.abs(dx)*1.2)return;calendarSwipe.swiping=true}
+    if(calendarSwipe.grid){const drag=Math.max(-24,Math.min(24,dy*0.25));calendarSwipe.grid.style.transform=`translateY(${drag}px)`}
+  });
+  const finishCalendarSwipe=(event,cancelled=false)=>{
+    if(!calendarSwipe)return;
+    const gesture=calendarSwipe;calendarSwipe=null;
+    if(gesture.grid)gesture.grid.style.transform='';
+    if(cancelled||!gesture.swiping)return;
+    const dx=event.clientX-gesture.startX,dy=event.clientY-gesture.startY;
+    if(Math.abs(dy)>=38&&Math.abs(dy)>Math.abs(dx)*1.2){
+      const delta=dy<0?1:-1;
+      gesture.viewport.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation()},{capture:true,once:true});
+      calendarSlideDirection=delta;
+      calendarMonthDate=new Date(calendarMonthDate.getFullYear(),calendarMonthDate.getMonth()+delta,1,12);
+      renderCalendarView();
+    }
+  };
+  $('#calendarView')?.addEventListener('pointerup',event=>finishCalendarSwipe(event,false));
+  $('#calendarView')?.addEventListener('pointercancel',event=>finishCalendarSwipe(event,true));
   let draggedCalTaskId=null;
   $('#calendarView')?.addEventListener('dragstart',event=>{const row=event.target.closest('.task-row[draggable="true"]');if(!row)return;draggedCalTaskId=row.dataset.id;row.classList.add('is-dragging');event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',draggedCalTaskId)});
   $('#calendarView')?.addEventListener('dragend',event=>{const row=event.target.closest('.task-row');if(row)row.classList.remove('is-dragging');draggedCalTaskId=null;document.querySelectorAll('.calendar-day-cell.is-drag-over').forEach(c=>c.classList.remove('is-drag-over'))});
