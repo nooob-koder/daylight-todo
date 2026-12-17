@@ -1280,6 +1280,7 @@ body.drawer-open{overflow:hidden}
 
 /* Combined Remind me + custom reminder date/time chip */
 .reminder-chip{position:relative;gap:10px}
+#taskReminderAt{position:absolute;inset:0;width:0;height:0;opacity:0;pointer-events:none;border:0;padding:0}
 .reminder-chip-trigger{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;min-width:0}
 .reminder-chip-trigger span{font:inherit;line-height:1.2}
 .reminder-chip-trigger small{font:500 11px/1.2 DM Sans,sans-serif;color:var(--muted);white-space:nowrap}
