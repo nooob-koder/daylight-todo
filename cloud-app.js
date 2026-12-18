@@ -522,12 +522,20 @@ function renderProfileControls(){const isAdmin=isAdminProfile();$('#drawerProfil
     }).join('');
     const agendaItems=calendarOverdueMode?overdueTasks.map(t=>({task:t,projected:false})):(byDate.get(calendarSelectedDate)||[]).sort(sortByScheduledTime);
     const agendaTitle=calendarOverdueMode?'Overdue tasks':(calendarSelectedDate===todayKey?'Today':formatDate(calendarSelectedDate,{weekday:'long',month:'short',day:'numeric'}));
-    const agendaSub=calendarOverdueMode?`${overdueTasks.length} past-due task${overdueTasks.length===1?'':'s'}`:`${agendaItems.length} task${agendaItems.length===1?'':'s'}`;
-    const agendaListHtml=agendaItems.length?agendaItems.map(({task,projected})=>{
+    const showPastInToday=!calendarOverdueMode&&calendarSelectedDate===todayKey&&overdueTasks.length>0;
+    const agendaSub=calendarOverdueMode?`${overdueTasks.length} past-due task${overdueTasks.length===1?'':'s'}`:(showPastInToday?`${agendaItems.length} today · ${overdueTasks.length} past`:`${agendaItems.length} task${agendaItems.length===1?'':'s'}`);
+    const renderAgendaRow=({task,projected})=>{
       let markup=taskRowMarkup(projected?{...task,task_date:calendarSelectedDate}:task);
       if(!projected&&!task.done&&window.innerWidth>900)markup=markup.replace('<article class="task-row','<article draggable="true" class="task-row');
       return markup;
-    }).join(''):`<div class="calendar-agenda-empty">${calendarOverdueMode?'No overdue tasks.':'No tasks scheduled for this day.'}</div>`;
+    };
+    let agendaListHtml='';
+    if(showPastInToday){
+      agendaListHtml+=`<div class="calendar-agenda-group"><div class="calendar-agenda-group-title">Past <span>${overdueTasks.length}</span></div>${overdueTasks.map(t=>renderAgendaRow({task:t,projected:false})).join('')}</div>`;
+      if(agendaItems.length)agendaListHtml+=`<div class="calendar-agenda-group"><div class="calendar-agenda-group-title">Today <span>${agendaItems.length}</span></div>${agendaItems.map(renderAgendaRow).join('')}</div>`;
+    }else{
+      agendaListHtml=agendaItems.length?agendaItems.map(renderAgendaRow).join(''):`<div class="calendar-agenda-empty">${calendarOverdueMode?'No overdue tasks.':'No tasks scheduled for this day.'}</div>`;
+    }
     const expandIcon=calendarExpanded
       ?'<svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'
       :'<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';

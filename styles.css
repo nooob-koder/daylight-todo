@@ -1286,3 +1286,6 @@ body.drawer-open{overflow:hidden}
 .reminder-chip-trigger small{font:500 11px/1.2 DM Sans,sans-serif;color:var(--muted);white-space:nowrap}
 .reminder-chip-trigger.has-custom small{color:var(--accent)}
 .reminder-chip.is-off .reminder-chip-trigger{opacity:.55}
+
+.calendar-agenda-group+.calendar-agenda-group{margin-top:14px}
+.calendar-agenda-group-title{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 4px;font:600 12px/1.2 Manrope,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
