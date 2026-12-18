@@ -104,7 +104,8 @@ const offlineDbName='sunshine-offline-v1';let offlineDbPromise;
     if(swUpdateDismissed)return;
     showToast('A new version of Sunshine is ready.','Refresh',()=>{
       swUpdateDismissed=true;
-      worker.postMessage({type:'SKIP_WAITING'});
+      try{worker.postMessage({type:'SKIP_WAITING'})}catch{}
+      setTimeout(()=>{if(!window.__sunshineControllerRefresh){window.__sunshineControllerRefresh=true;location.reload()}},600);
     },0);
   }
   function watchSwRegistration(reg){
